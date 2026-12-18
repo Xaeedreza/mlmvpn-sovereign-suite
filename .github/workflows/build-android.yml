@@ -1,4 +1,4 @@
-name: Build Android APKs (ARMv7 & ARMv8 & Universal)
+name: Build Parseh Android APKs (ARMv7 & ARMv8 & Universal)
 
 on:
   push:
@@ -14,44 +14,89 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup JDK 17
+      - name: Setup JDK 17, Node 20 & Go
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Android SDK 36 & Build Tools 35.0.0
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+
+      - name: Install Android SDK 36, Build Tools & CMake/Ninja
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq cmake ninja-build
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
           echo "sdk.dir=$SDK_DIR" > android/local.properties
           SDKMAN="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f | head -n 1)"
           yes | "$SDKMAN" --licenses >/dev/null || true
-          "$SDKMAN" "platform-tools" "platforms;android-36" "build-tools;35.0.0"
+          "$SDKMAN" "platform-tools" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0"
 
-      - name: Fetch prebuilt AAR dependencies (wsnet, libv2ray, psiphontunnel-ns)
+      - name: Hydrate 100% of Native Binaries (.so / .aar) & Routing Datasets (.dat)
         working-directory: android
         run: |
-          mkdir -p app/libs tmp_libs
-          curl -fsSL -o app/libs/wsnet.aar "https://raw.githubusercontent.com/Windscribe/Android-App/2c585dd5979ba93655853d56d849ed8ad2c964cb/base/src/main/libs/wsnet.aar"
-          curl -fsSL -o app/libs/libv2ray.aar "https://github.com/2dust/AndroidLibXrayLite/releases/download/v26.11.26/libv2ray.aar"
-          curl -fsSL -o tmp_libs/psiphon.zip "https://github.com/Psiphon-Labs/psiphon-tunnel-core/releases/download/v2.0.41/Psiphon-Android-Library.zip"
-          unzip -q tmp_libs/psiphon.zip -d tmp_libs/psiphon_out
-          PSIPHON_AAR="$(find tmp_libs/psiphon_out -name '*.aar' | head -n 1)"
-          cp "$PSIPHON_AAR" app/libs/psiphontunnel.aar
-          python3 scripts/repackage-psiphon-aar.py app/libs/psiphontunnel.aar
-          rm -rf app/libs/psiphontunnel.aar tmp_libs
-          ls -lh app/libs/
+          chmod +x scripts/hydrate-native-binaries.sh
+          bash scripts/hydrate-native-binaries.sh
 
-      - name: Assemble Signed Release APKs (armeabi-v7a, arm64-v8a, universal)
+      - name: Assemble Signed Parseh v3.0.0 Release APKs (armeabi-v7a, arm64-v8a, universal)
         working-directory: android
         run: |
-          java -Xmx512m -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain assembleRelease -PmlmTestSign --no-daemon
+          java -Xmx1024m -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain assembleRelease -PmlmTestSign --no-daemon
 
-      - name: Upload Split & Universal APKs
+      - name: Verify Native Engines & Routing Datasets Inside Built APKs
+        working-directory: android
+        run: |
+          ls -lh app/build/outputs/apk/release/*.apk
+          UNIV_APK="$(ls app/build/outputs/apk/release/*universal*.apk | head -n 1)"
+          echo "=== Verifying native .so and .dat inventory in $UNIV_APK ==="
+          unzip -l "$UNIV_APK" | grep -E "lib/(arm64-v8a|armeabi-v7a)/.*\.so|assets/(geoip\.dat|geosite\.dat|iran_profiles\.json|argo/argo-pool\.json|direct/block-ips\.txt|mami/catalog-bootstrap\.json)"
+          for req in \
+            "lib/arm64-v8a/libtun2socks.so" \
+            "lib/arm64-v8a/libtun2proxy.so" \
+            "lib/arm64-v8a/libmlmdirect.so" \
+            "lib/arm64-v8a/librstaspoof.so" \
+            "lib/arm64-v8a/libaether.so" \
+            "lib/arm64-v8a/libgeph.so" \
+            "lib/arm64-v8a/libmhrv_rs.so" \
+            "lib/arm64-v8a/libwsproxy.so" \
+            "lib/arm64-v8a/libtor.so" \
+            "lib/arm64-v8a/libobfs4proxy.so" \
+            "lib/arm64-v8a/libdnstt.so" \
+            "lib/arm64-v8a/libbyedpi.so" \
+            "lib/arm64-v8a/libmlmopenvpn.so" \
+            "lib/arm64-v8a/libtmessages.49.so" \
+            "lib/armeabi-v7a/libtun2socks.so" \
+            "lib/armeabi-v7a/libtun2proxy.so" \
+            "lib/armeabi-v7a/libmlmdirect.so" \
+            "lib/armeabi-v7a/libaether.so" \
+            "lib/armeabi-v7a/libgeph.so" \
+            "lib/armeabi-v7a/libtor.so" \
+            "lib/armeabi-v7a/libobfs4proxy.so" \
+            "lib/armeabi-v7a/libbyedpi.so" \
+            "lib/armeabi-v7a/libmlmopenvpn.so" \
+            "assets/geoip.dat" \
+            "assets/geosite.dat" \
+            "assets/iran_profiles.json" \
+            "assets/mami/catalog-bootstrap.json"; do
+            if ! unzip -Z1 "$UNIV_APK" | grep -Fxq "$req"; then
+              echo "FATAL: Required entry missing from APK: $req"
+              exit 1
+            fi
+          done
+          echo "ALL 27 CRITICAL NATIVE & DATASET INVARIANTS VERIFIED IN APK!"
+
+      - name: Upload Parseh Split & Universal APKs
         uses: actions/upload-artifact@v4
         with:
-          name: MLMVPN-Sovereign-Android-APKs
+          name: Parseh-Android-APKs
           path: |
             android/app/build/outputs/apk/release/*.apk

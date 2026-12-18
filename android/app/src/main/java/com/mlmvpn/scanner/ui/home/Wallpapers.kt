@@ -67,7 +67,7 @@ data class WallpaperPreset(
 object Wallpapers {
 
     const val CUSTOM_ID = "custom"
-    const val DEFAULT_ID = "velvet_rose"
+    const val DEFAULT_ID = "parseh_obsidian"
     const val PREF_KEY = "wallpaper_id"
     const val BLUR_KEY = "wallpaper_blur"
 
@@ -76,6 +76,15 @@ object Wallpapers {
      * so white icons stay high-contrast and readable without a scrim.
      */
     val PRESETS: List<WallpaperPreset> = listOf(
+        WallpaperPreset(
+            "parseh_obsidian", "ابسیدین پرسه", "Parseh Obsidian",
+            base = Color(0xFF090D16),
+            blobs = listOf(
+                Blob(0.15f, 0.10f, 0.90f, Color(0xFF0B4E55)),
+                Blob(0.88f, 0.30f, 0.70f, Color(0xFF7A5420)),
+                Blob(0.50f, 0.96f, 0.80f, Color(0xFF0E1A2C)),
+            ),
+        ),
         WallpaperPreset(
             "velvet_rose", "مخمل رزگلد", "Velvet Rose",
             base = Color(0xFF1A0F14),

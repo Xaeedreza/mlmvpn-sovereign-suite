@@ -123,6 +123,7 @@ object CrowdClient {
 
     /** Refresh the snapshot in the background when it is old, or when this network's operator is unknown. */
     fun refreshSoon(ctx: Context, networkKey: String) {
+        if (ENDPOINT.contains(".invalid")) return
         val app = ctx.applicationContext
         val p = prefs(app)
         val last = p.getLong("fetched_at", 0L)
@@ -187,7 +188,7 @@ object CrowdClient {
 
     /** Send the queue, at most once per [FLUSH_MS]; rows the service refused as invalid are dropped. */
     suspend fun flushIfDue(ctx: Context, force: Boolean = false) = withContext(Dispatchers.IO) {
-        if (!sharing(ctx)) return@withContext
+        if (ENDPOINT.contains(".invalid") || !sharing(ctx)) return@withContext
         val p = prefs(ctx)
         if (!force && System.currentTimeMillis() - p.getLong("flushed_at", 0L) < FLUSH_MS) return@withContext
         lock.withLock {

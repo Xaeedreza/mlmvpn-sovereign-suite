@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Mlm Vpn</string>
+    <string name="app_name">پرسه</string>
     <string name="cloud_no_account_connected">هیچ اکانتی متصل نیست</string>
     <string name="cloud_press_add_button">برای دریافت کانفیگ، دکمه افزودن را بزنید.</string>
     <string name="cloud_add_account">افزودن اکانت</string>
@@ -5760,7 +5760,7 @@
     <string name="gereh_restored">گره به صفحهٔ اصلی برگشت.</string>
 
     <!-- ── Sovereign Suite ── -->
-    <string name="home_cf_bypass">سپر کلودفلر</string>
+    <string name="home_cf_bypass">سپر کلودفلر</string><string name="home_direct_dpi">اتصال مستقیم</string><string name="home_argo">آرگو</string>
     <string name="cf_bypass_title">سپر کلودفلر بدون فیلترشکن</string>
     <string name="cf_bypass_subtitle">فقط سایت‌ها و اپ‌های دلخواه را از لبه کلودفلر عبور بده و بقیه ترافیک مستقیم بماند</string>
     <string name="cf_bypass_enabled">سپر فعال است</string>

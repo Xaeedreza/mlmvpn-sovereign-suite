@@ -706,6 +706,8 @@ fun AppScreen() {
                 "fronting" -> com.mlmvpn.scanner.ui.home.DomainFrontingScreen(onBack = { activeModal = null })
                 "cf_bypass" -> com.mlmvpn.scanner.ui.cfbypass.CfEdgePassScreen(onBack = { activeModal = null })
                 "sovereign_sync" -> com.mlmvpn.scanner.ui.sync.SovereignSyncScreen(onBack = { activeModal = null })
+                "direct_dpi" -> com.mlmvpn.scanner.ui.direct.DirectDpiScreen(onBack = { activeModal = null })
+                "argo" -> com.mlmvpn.scanner.ui.argo.ArgoScreen(onBack = { activeModal = null })
             }
         }
     }

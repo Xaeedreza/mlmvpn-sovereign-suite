@@ -19,8 +19,8 @@ android {
         applicationId "com.mlmvpn.scanner"
         minSdk 24
         targetSdk 34
-        versionCode 81
-        versionName "1.2.45"
+        versionCode 95
+        versionName "3.0.0"
         // When this APK was built, in minutes since 2026-01-01: the crash collector counts a build
         // as newer by it, so a new APK with the same versionCode still reopens a closed issue it
         // hits (crash/CrashClient.appVersion).
@@ -149,7 +149,7 @@ android.applicationVariants.all { variant ->
         if (offset != null) {
             output.versionCodeOverride = base + offset
         }
-        output.outputFileName = "mlmvpn-${variant.versionName}-${abi ?: 'universal'}-${variant.buildType.name}.apk"
+        output.outputFileName = "Parseh-${variant.versionName}-${abi ?: 'universal'}-${variant.buildType.name}.apk"
     }
 }
 

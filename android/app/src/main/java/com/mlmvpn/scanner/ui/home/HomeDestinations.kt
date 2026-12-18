@@ -273,6 +273,8 @@ object HomeDestinations {
         HomeApp("emergency_3",       R.string.home_emergency_3,   Icons.Default.VpnLock,       Red,    opensAsModal = true),
         HomeApp("cf_bypass",         R.string.home_cf_bypass,     Icons.Default.Shield,        Color(0xFFE07A5F), opensAsModal = true),
         HomeApp("sovereign_sync",    R.string.home_sovereign_sync, Icons.Default.Sync,         Color(0xFFD9914A), opensAsModal = true),
+        HomeApp("direct_dpi",        R.string.home_direct_dpi,    Icons.Default.Bolt,          Color(0xFF00D2C6), opensAsModal = true),
+        HomeApp("argo",              R.string.home_argo,          Icons.Default.Public,        Color(0xFFF5AF4B), opensAsModal = true),
     ).filter { showInProgress || it.id !in IN_PROGRESS }
 
     /**
@@ -295,7 +297,7 @@ object HomeDestinations {
      * appends it -- so forgetting to list a new one costs its position, never its icon.
      */
     val BOARD_DEFAULT: List<String> = listOf(
-        "scout", "cf_bypass", "mlmchat",
+        "scout", "cf_bypass", "direct_dpi", "argo", "mlmchat",
         "masque", "wireguard", "warp_on_warp", "warp",
         "psiphon", "tor", "geph", "lantern", "urnetwork", "quick", "mae", "flux", "fenix",
         "amnezia", "proton", "windscribe", "outline", "npv", "github", "freeconfig", "tgproxy",
@@ -324,7 +326,7 @@ object HomeDestinations {
         "freeconfig", "iran", "fronting", "sublink", "configstudio", "cloud" -> Category.CONFIGS
         "fixed_ip", "lan", "usage", "tutorial", "store", "scanner", "settings", "scout", "tgproxy", "widgetstudio", "mlmchat", "sovereign_sync" -> Category.TOOLS
         "game" -> Category.GAMES
-        "emergency_2", "emergency_3", "antisanction", "cf_bypass" -> Category.EMERGENCY
+        "emergency_2", "emergency_3", "antisanction", "cf_bypass", "direct_dpi", "argo" -> Category.EMERGENCY
         else -> null
     }
 

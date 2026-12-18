@@ -111,6 +111,7 @@ object MlmPoolClient {
      * condemning a config is the rule -- and nothing more than that.
      */
     private suspend fun identity(context: Context): Identity? = withContext(Dispatchers.IO) {
+        if (endpoint(context).contains(".invalid")) return@withContext null
         val p = prefs(context)
         val id = p.getString(KEY_ID, null)
         val secret = p.getString(KEY_SECRET, null)
@@ -171,16 +172,71 @@ object MlmPoolClient {
      * cannot take the whole list, and with a couple of slots kept for unproven candidates so the
      * pool keeps growing. The client's job is only to race them.
      */
+    private val FAST_POOL_BASES = listOf(
+        "https://raw.githubusercontent.com/mlmvpn/mlmvpn-fast-pool-dist/main",
+        "https://cdn.jsdelivr.net/gh/mlmvpn/mlmvpn-fast-pool-dist@main",
+    )
+
+    private fun fetchFastPoolDist(): List<QuickNode> {
+        for (base in FAST_POOL_BASES) {
+            try {
+                val manifestRaw = client.newCall(Request.Builder().url("$base/manifest.json").get().build()).execute().use { r ->
+                    if (!r.isSuccessful) null else r.body?.string()
+                } ?: continue
+                val payloadB64 = JSONObject(manifestRaw).optString("payload").takeIf { it.isNotBlank() } ?: continue
+                val payloadJson = JSONObject(String(android.util.Base64.decode(payloadB64, android.util.Base64.DEFAULT), Charsets.UTF_8))
+                val shards = payloadJson.optJSONArray("shards") ?: continue
+                if (shards.length() == 0) continue
+
+                val chosenPaths = linkedSetOf<String>()
+                shards.optJSONObject(0)?.optString("path")?.takeIf { it.isNotBlank() }?.let { chosenPaths.add(it) }
+                if (shards.length() > 1) {
+                    val randIdx = 1 + java.util.Random().nextInt(shards.length() - 1)
+                    shards.optJSONObject(randIdx)?.optString("path")?.takeIf { it.isNotBlank() }?.let { chosenPaths.add(it) }
+                }
+
+                val scored = ArrayList<Pair<Int, QuickNode>>(1600)
+                for (path in chosenPaths) {
+                    val shardRaw = runCatching {
+                        client.newCall(Request.Builder().url("$base/$path").get().build()).execute().use { r ->
+                            if (!r.isSuccessful) null else r.body?.string()
+                        }
+                    }.getOrNull() ?: continue
+                    val arr = JSONArray(shardRaw)
+                    for (i in 0 until arr.length()) {
+                        val o = arr.optJSONObject(i) ?: continue
+                        val uri = o.optString("uri").takeIf { it.isNotBlank() } ?: continue
+                        val score = o.optInt("score", 50)
+                        QuickConnectRepository.parseNode(uri, SOURCE)?.let { node ->
+                            val cc = o.optString("country")
+                            if (cc.isNotBlank() && cc != "null") node.applyVerified(cc)
+                            scored.add(score to node)
+                        }
+                    }
+                }
+                if (scored.isNotEmpty()) {
+                    return scored.sortedByDescending { it.first }.take(900).map { it.second }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "fast-pool mirror failed ($base): ${e.message}")
+            }
+        }
+        return emptyList()
+    }
+
     suspend fun fetch(context: Context): List<QuickNode> = withContext(Dispatchers.IO) {
-        val who = identity(context) ?: return@withContext emptyList()
+        if (endpoint(context).contains(".invalid")) {
+            return@withContext fetchFastPoolDist()
+        }
+        val who = identity(context) ?: return@withContext fetchFastPoolDist()
         try {
             client.newCall(signed(context, who, "/list", null).get().build()).execute().use { res ->
-                val body = res.body?.string() ?: return@withContext emptyList()
+                val body = res.body?.string() ?: return@withContext fetchFastPoolDist()
                 if (!res.isSuccessful) {
                     Log.w(TAG, "list failed: HTTP ${res.code} $body")
-                    return@withContext emptyList()
+                    return@withContext fetchFastPoolDist()
                 }
-                val servers = JSONObject(body).optJSONArray("servers") ?: return@withContext emptyList()
+                val servers = JSONObject(body).optJSONArray("servers") ?: return@withContext fetchFastPoolDist()
                 val out = ArrayList<QuickNode>(servers.length())
                 for (i in 0 until servers.length()) {
                     val o = servers.optJSONObject(i) ?: continue
@@ -192,11 +248,11 @@ object MlmPoolClient {
                     }
                 }
                 Log.d(TAG, "pool returned ${out.size} servers")
-                out
+                if (out.isEmpty()) fetchFastPoolDist() else out
             }
         } catch (e: Exception) {
             Log.w(TAG, "list failed: ${e.message}")
-            emptyList()
+            fetchFastPoolDist()
         }
     }
 
@@ -395,6 +451,7 @@ object MlmPoolClient {
      *    daily row writes are shared by every user of the app.
      */
     fun offer(context: Context, uri: String, ok: Boolean, ms: Int, country: String? = null) {
+        if (endpoint(context).contains(".invalid")) return
         if (uri.isBlank() || uri.length > 2000) return
         if (!ok && uri !in handedOut) return
         val app = context.applicationContext

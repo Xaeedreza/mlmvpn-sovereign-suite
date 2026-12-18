@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Mlm Vpn</string>
+    <string name="app_name">Parseh</string>
     <string name="cloud_no_account_connected">No account connected</string>
     <string name="cloud_press_add_button">Press the Add button to get configs.</string>
     <string name="cloud_add_account">Add Account</string>
@@ -5768,7 +5768,7 @@ After that it builds the combinations itself, measures every one with a real req
     <string name="gereh_restored">Gereh is back on the home screen.</string>
 
     <!-- ── Sovereign Suite ── -->
-    <string name="home_cf_bypass">Cloudflare Shield</string>
+    <string name="home_cf_bypass">Cloudflare Shield</string><string name="home_direct_dpi">Direct (Anti-DPI)</string><string name="home_argo">Argo VPN</string>
     <string name="cf_bypass_title">Zero-VPN Cloudflare Edge Pass</string>
     <string name="cf_bypass_subtitle">Route selected sites through Cloudflare without a full VPN</string>
     <string name="cf_bypass_enabled">Shield active</string>

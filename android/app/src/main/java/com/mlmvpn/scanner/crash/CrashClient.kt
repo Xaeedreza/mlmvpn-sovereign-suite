@@ -68,6 +68,7 @@ object CrashClient {
     }
 
     private fun sendToCollector(context: Context, summary: String, body: String, kind: CrashKind): Boolean {
+        if (ENDPOINT.contains(".invalid")) return false
         val payload = JSONObject().apply {
             put("id", installId(context))
             put("kind", kind.wire)

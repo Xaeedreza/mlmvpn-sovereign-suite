@@ -1298,6 +1298,19 @@ class MyVpnService : VpnService() {
                         Log.e("MyVpnService", "Failed to add game package to VPN routing", e)
                     }
                 }
+            } else if (connectedNodeId == com.mlmvpn.scanner.engines.cfbypass.CfEdgePassManager.NODE_ID &&
+                com.mlmvpn.scanner.engines.cfbypass.CfEdgePassManager.routedPackages(applicationContext).isNotEmpty()
+            ) {
+                val routed = com.mlmvpn.scanner.engines.cfbypass.CfEdgePassManager
+                    .routedPackages(applicationContext)
+                var added = 0
+                for (app in routed) {
+                    if (app == applicationContext.packageName) continue
+                    try { builder.addAllowedApplication(app); added++ } catch (_: Exception) {}
+                }
+                if (added == 0) {
+                    try { builder.addDisallowedApplication(applicationContext.packageName) } catch (_: Exception) {}
+                }
             } else if (connectedNodeId == com.mlmvpn.scanner.engines.sanction.AntiSanctionManager.NODE_ID &&
                 com.mlmvpn.scanner.engines.sanction.AntiSanctionManager.routedPackages(applicationContext).isNotEmpty()
             ) {

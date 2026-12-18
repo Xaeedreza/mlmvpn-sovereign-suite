@@ -173,7 +173,7 @@ object Ios {
         @Composable get() = if (Appearance.isDark()) Color(0xFFFF453A) else Color(0xFFFF3B30)
 
     val Blue: Color
-        @Composable get() = if (Appearance.isDark()) Color(0xFF0A84FF) else Color(0xFF007AFF)
+        @Composable get() = if (Appearance.isDark()) Color(0xFF00D2C6) else Color(0xFF00B8AD)
     val Green: Color
         @Composable get() = if (Appearance.isDark()) Color(0xFF32D74B) else Color(0xFF34C759)
     val Indigo: Color

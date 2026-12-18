@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -29,10 +32,13 @@ import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -86,17 +92,24 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
     val isActive = isOurs && phase == MyVpnService.Phase.CONNECTED
     val isConnecting = isOurs && phase == MyVpnService.Phase.CONNECTING
 
+    var mode by remember { mutableStateOf(CfEdgePassManager.getMode(context)) }
     var enabledPacks by remember { mutableStateOf(CfEdgePassManager.getEnabledPacks(context)) }
+    var selectedApps by remember { mutableStateOf(CfEdgePassManager.getSelectedApps(context)) }
     var customDomains by remember { mutableStateOf(CfEdgePassManager.getCustomDomains(context)) }
     var newDomainInput by remember { mutableStateOf("") }
     var workerUrl by remember { mutableStateOf(CfEdgePassManager.getWorkerUrl(context)) }
     var cleanIp by remember { mutableStateOf(CfEdgePassManager.getCleanIp(context)) }
 
     var deploying by remember { mutableStateOf(false) }
+    var scanningIp by remember { mutableStateOf(false) }
+    var buildingCfg by remember { mutableStateOf(false) }
     var pendingConfig by remember { mutableStateOf<String?>(null) }
     var probeInput by remember { mutableStateOf("chatgpt.com") }
     var probing by remember { mutableStateOf(false) }
     var probeResult by remember { mutableStateOf<CfEdgePassManager.ProbeResult?>(null) }
+
+    val ParsehTurquoise = Color(0xFF00D2C6)
+    val ParsehGold = Color(0xFFF5AF4B)
 
     fun startService(cfg: String) {
         val intent = Intent(context, MyVpnService::class.java).apply {
@@ -121,6 +134,7 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
     LaunchedEffect(phase) {
         if (phase == MyVpnService.Phase.CONNECTED || phase == MyVpnService.Phase.FAILED) {
             pendingConfig = null
+            buildingCfg = false
         }
     }
 
@@ -131,12 +145,18 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
             return
         }
         ScanGuard.run(ScanGuard.Reason.CONNECT_VPN) {
+            buildingCfg = true
             scope.launch {
                 val cfg = CfEdgePassManager.buildSplitTunnelConfig(context, LocalPort.get(context))
+                cleanIp = CfEdgePassManager.getCleanIp(context)
                 if (cfg == null) {
+                    buildingCfg = false
                     Toast.makeText(
                         context,
-                        "ابتدا یک ورکر سپر کلودفلر یا حساب ابری اضافه و نصب کنید",
+                        if (mode == CfEdgePassManager.BypassMode.WORKER_STRICT)
+                            "در حالت «فقط ورکر شخصی»، ابتدا ورکر را نصب یا آدرسش را وارد کنید"
+                        else
+                            "حداقل یک بستهٔ دامنه یا برنامه را فعال کنید",
                         Toast.LENGTH_LONG,
                     ).show()
                     return@launch
@@ -148,6 +168,7 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
                     startService(cfg)
                     pendingConfig = null
                 }
+                buildingCfg = false
             }
         }
     }
@@ -156,7 +177,7 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
         title = stringResource(R.string.cf_bypass_title),
         onBack = onBack,
     ) {
-        // Warm Velvet Sovereign Hero Card
+        // Parseh Turquoise-Gold Hero Shield Card
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -165,11 +186,16 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
                 .background(
                     Brush.linearGradient(
                         if (isActive) {
-                            listOf(Color(0xFF2E6F4E), Color(0xFF1E3F31))
+                            listOf(Color(0xFF0A4D4A), Color(0xFF072B2E))
                         } else {
-                            listOf(Color(0xFF7B3345), Color(0xFF471F2C))
+                            listOf(Color(0xFF132238), Color(0xFF0B1320))
                         },
                     ),
+                )
+                .border(
+                    width = 1.dp,
+                    color = if (isActive) ParsehTurquoise.copy(alpha = 0.65f) else ParsehGold.copy(alpha = 0.35f),
+                    shape = RoundedCornerShape(22.dp),
                 )
                 .clickable { toggleShield() }
                 .padding(20.dp),
@@ -177,22 +203,25 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(54.dp)
+                        .size(56.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White.copy(alpha = 0.16f)),
+                        .background(
+                            if (isActive) ParsehTurquoise.copy(alpha = 0.22f)
+                            else ParsehGold.copy(alpha = 0.18f)
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (isConnecting) {
+                    if (isConnecting || buildingCfg) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(26.dp),
-                            color = Color.White,
+                            color = ParsehTurquoise,
                             strokeWidth = 2.5.dp,
                         )
                     } else {
                         Icon(
                             Icons.Default.PowerSettingsNew,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = if (isActive) ParsehTurquoise else ParsehGold,
                             modifier = Modifier.size(28.dp),
                         )
                     }
@@ -200,18 +229,21 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = if (isActive) stringResource(R.string.cf_bypass_enabled)
-                        else if (isConnecting) "در حال اتصال سپر لبه..."
-                        else stringResource(R.string.cf_bypass_disabled),
+                        text = when {
+                            isActive -> "سپر هوشمند پرسه فعال است"
+                            isConnecting || buildingCfg -> "در حال یافتن سریع‌ترین مسیر تمیز..."
+                            else -> "روشن کردن سپر بدون فیلترشکن"
+                        },
                         color = Color.White,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     Spacer(Modifier.height(4.dp))
-                    val total = CfEdgePassManager.getAllEffectiveDomains(context).size
+                    val totalDomains = CfEdgePassManager.getAllEffectiveDomains(context).size
+                    val totalApps = selectedApps.size
                     Text(
-                        text = "${total} دامنه انتخابی فقط از کلودفلر عبور می‌کنند؛ بانک‌ها و سایت‌های داخلی مستقیم می‌مانند.",
-                        color = Color.White.copy(alpha = 0.80f),
+                        text = "$totalDomains دامنه و $totalApps برنامه تحت پوشش (${mode.titleFa}) • بانک‌ها و ترافیک داخلی کاملاً مستقیم.",
+                        color = Color.White.copy(alpha = 0.78f),
                         fontSize = 12.sp,
                         lineHeight = 18.sp,
                     )
@@ -219,7 +251,48 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
             }
         }
 
-        // Preset packs
+        // Operating Mode Selector
+        SettingsSectionHeader("حالت عملکرد سپر پرسه")
+        SettingsGroup {
+            CfEdgePassManager.BypassMode.entries.forEachIndexed { idx, m ->
+                val selected = mode == m
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            mode = m
+                            CfEdgePassManager.setMode(context, m)
+                        }
+                        .padding(horizontal = 16.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Default.AutoAwesome,
+                        contentDescription = null,
+                        tint = if (selected) ParsehTurquoise else Ios.SecondaryLabel,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(m.titleFa, color = Ios.Label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text(m.descFa, color = Ios.SecondaryLabel, fontSize = 11.sp, lineHeight = 16.sp)
+                    }
+                    RadioButton(
+                        selected = selected,
+                        onClick = {
+                            mode = m
+                            CfEdgePassManager.setMode(context, m)
+                        },
+                        colors = RadioButtonDefaults.colors(selectedColor = ParsehTurquoise),
+                    )
+                }
+                if (idx < CfEdgePassManager.BypassMode.entries.lastIndex) {
+                    Box(Modifier.fillMaxWidth().padding(start = 48.dp).height(0.5.dp).background(Ios.Separator))
+                }
+            }
+        }
+
+        // Preset domain packs
         SettingsSectionHeader(stringResource(R.string.cf_bypass_packs_title))
         SettingsGroup {
             CfEdgePassManager.PRESET_PACKS.forEachIndexed { idx, pack ->
@@ -237,13 +310,13 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
                     Icon(
                         Icons.Default.FlashOn,
                         contentDescription = null,
-                        tint = Color(0xFFE88B5A),
+                        tint = ParsehGold,
                         modifier = Modifier.size(20.dp),
                     )
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(pack.titleFa, color = Ios.Label, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                        Text("${pack.domains.size} دامنه", color = Ios.SecondaryLabel, fontSize = 12.sp)
+                        Text("${pack.domains.size} دامنه کلیدی", color = Ios.SecondaryLabel, fontSize = 12.sp)
                     }
                     Switch(
                         checked = checked,
@@ -253,11 +326,50 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
                         },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Color.White,
-                            checkedTrackColor = Color(0xFFE07A5F),
+                            checkedTrackColor = ParsehTurquoise,
                         ),
                     )
                 }
                 if (idx < CfEdgePassManager.PRESET_PACKS.lastIndex) {
+                    Box(Modifier.fillMaxWidth().padding(start = 48.dp).height(0.5.dp).background(Ios.Separator))
+                }
+            }
+        }
+
+        // Per-App Split Tunneling Selector
+        SettingsSectionHeader("برنامه‌های انتخابی (عبور هوشمند اپلیکیشن)")
+        SettingsGroup {
+            CfEdgePassManager.QUICK_APPS.forEachIndexed { idx, (pkg, title) ->
+                val checked = pkg in selectedApps
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            CfEdgePassManager.toggleApp(context, pkg, !checked)
+                            selectedApps = CfEdgePassManager.getSelectedApps(context)
+                        }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Default.Apps, contentDescription = null, tint = ParsehTurquoise, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(title, color = Ios.Label, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text(pkg, color = Ios.SecondaryLabel, fontSize = 11.sp)
+                    }
+                    Switch(
+                        checked = checked,
+                        onCheckedChange = {
+                            CfEdgePassManager.toggleApp(context, pkg, it)
+                            selectedApps = CfEdgePassManager.getSelectedApps(context)
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = ParsehTurquoise,
+                        ),
+                    )
+                }
+                if (idx < CfEdgePassManager.QUICK_APPS.lastIndex) {
                     Box(Modifier.fillMaxWidth().padding(start = 48.dp).height(0.5.dp).background(Ios.Separator))
                 }
             }
@@ -272,13 +384,13 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Default.Language, contentDescription = null, tint = Ios.Teal, modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.Language, contentDescription = null, tint = ParsehTurquoise, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
                 BasicTextField(
                     value = newDomainInput,
                     onValueChange = { newDomainInput = it },
                     textStyle = TextStyle(color = Ios.Label, fontSize = 15.sp),
-                    cursorBrush = SolidColor(Color(0xFFE88B5A)),
+                    cursorBrush = SolidColor(ParsehTurquoise),
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                     decorationBox = { inner ->
@@ -291,7 +403,7 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFFE07A5F))
+                        .background(ParsehTurquoise)
                         .clickable {
                             if (CfEdgePassManager.addCustomDomain(context, newDomainInput)) {
                                 newDomainInput = ""
@@ -302,7 +414,7 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
                         }
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Add, contentDescription = null, tint = Color(0xFF061018), modifier = Modifier.size(18.dp))
                 }
             }
             for (dom in customDomains) {
@@ -331,14 +443,14 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
             }
         }
 
-        // Cloudflare Worker config & auto-deploy
-        SettingsSectionHeader("ورکر سپر کلودفلر و آی‌پی تمیز")
+        // Cloudflare Worker config & auto Clean-IP scanner
+        SettingsSectionHeader("ورکر سپر کلودفلر و اسکنر خودکار آی‌پی تمیز")
         SettingsGroup {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Default.Cloud, contentDescription = null, tint = Ios.Orange, modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.Cloud, contentDescription = null, tint = ParsehGold, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
                 BasicTextField(
                     value = workerUrl,
@@ -347,11 +459,11 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
                         CfEdgePassManager.setWorkerUrl(context, it)
                     },
                     textStyle = TextStyle(color = Ios.Label, fontSize = 14.sp),
-                    cursorBrush = SolidColor(Ios.Orange),
+                    cursorBrush = SolidColor(ParsehGold),
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                     decorationBox = { inner ->
-                        if (workerUrl.isEmpty()) Text("https://mlm-edge-pass.xxx.workers.dev", color = Ios.SecondaryLabel, fontSize = 13.sp)
+                        if (workerUrl.isEmpty()) Text("https://parseh-edge-pass.xxx.workers.dev (اختیاری)", color = Ios.SecondaryLabel, fontSize = 13.sp)
                         inner()
                     },
                 )
@@ -361,7 +473,7 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Default.Public, contentDescription = null, tint = Ios.Teal, modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.Public, contentDescription = null, tint = ParsehTurquoise, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
                 BasicTextField(
                     value = cleanIp,
@@ -370,25 +482,47 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
                         CfEdgePassManager.setCleanIp(context, it)
                     },
                     textStyle = TextStyle(color = Ios.Label, fontSize = 14.sp),
-                    cursorBrush = SolidColor(Ios.Teal),
+                    cursorBrush = SolidColor(ParsehTurquoise),
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                     decorationBox = { inner ->
-                        if (cleanIp.isEmpty()) Text("آی‌پی تمیز کلودفلر (اختیاری - مثلاً 104.16.x.x)", color = Ios.SecondaryLabel, fontSize = 13.sp)
+                        if (cleanIp.isEmpty()) Text("آی‌پی تمیز کلودفلر (اسکن خودکار در زمان اتصال)", color = Ios.SecondaryLabel, fontSize = 13.sp)
                         inner()
                     },
                 )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(ParsehTurquoise.copy(alpha = 0.22f))
+                        .clickable(enabled = !scanningIp) {
+                            scanningIp = true
+                            scope.launch {
+                                val (best, ms) = CfEdgePassManager.scanBestCleanIp()
+                                cleanIp = best
+                                CfEdgePassManager.setCleanIp(context, best)
+                                scanningIp = false
+                                Toast.makeText(context, "بهترین IP تمیز: $best (${ms}ms)", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Radar, contentDescription = null, tint = ParsehTurquoise, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(if (scanningIp) "..." else "اسکن IP", color = Color.White, fontSize = 12.sp)
+                    }
+                }
             }
             Box(Modifier.fillMaxWidth().padding(start = 48.dp).height(0.5.dp).background(Ios.Separator))
             SettingsActionRow(
                 label = stringResource(R.string.cf_bypass_deploy_worker),
                 icon = Icons.Default.Shield,
-                tint = Color(0xFFE88B5A),
+                tint = ParsehGold,
                 busy = deploying,
                 onClick = {
                     val acct = accounts.firstOrNull()
                     if (acct == null) {
-                        Toast.makeText(context, "ابتدا در بخش ابر یک حساب کلودفلر اضافه کنید", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "برای نصب ورکر اختصاصی، در بخش کلود یک حساب کلودفلر اضافه کنید (در حالت هوشمند، بدون ورکر هم کار می‌کند)", Toast.LENGTH_LONG).show()
                         return@SettingsActionRow
                     }
                     deploying = true
@@ -397,7 +531,8 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
                         deploying = false
                         if (ok) {
                             workerUrl = res
-                            Toast.makeText(context, "ورکر سپر نصب شد: $res", Toast.LENGTH_LONG).show()
+                            cleanIp = CfEdgePassManager.getCleanIp(context)
+                            Toast.makeText(context, "ورکر سپر پرسه نصب شد: $res", Toast.LENGTH_LONG).show()
                         } else {
                             Toast.makeText(context, "خطا در نصب ورکر: $res", Toast.LENGTH_LONG).show()
                         }
@@ -443,11 +578,11 @@ fun CfEdgePassScreen(onBack: () -> Unit) {
                 Box(Modifier.fillMaxWidth().padding(start = 48.dp).height(0.5.dp).background(Ios.Separator))
                 SettingsRow(title = "مسیر مستقیم", value = "${r.directStatus} (${r.directMs}ms)", showChevron = false)
                 Box(Modifier.fillMaxWidth().padding(start = 48.dp).height(0.5.dp).background(Ios.Separator))
-                SettingsRow(title = "مسیر سپر CF", value = "${r.edgeStatus} (${r.edgeMs}ms)", showChevron = false)
+                SettingsRow(title = "مسیر سپر پرسه", value = "${r.edgeStatus} (${r.edgeMs}ms)", showChevron = false)
             }
         }
 
-        SettingsFooter("این بخش جایگزین وی‌پی‌ان برای مواقعی است که فقط چند سایت تحریمی یا هوش مصنوعی را لازم دارید و نمی‌خواهید ترافیک بانکی یا بازی‌های شما از سرور خارجی برود.")
+        SettingsFooter("سپر پرسه بدون نیاز به روشن کردن وی‌پی‌ان سراسری، فقط سایت‌ها یا برنامه‌های انتخابی شما را از فیلتر و تحریم رد می‌کند و ترافیک بانکی و داخلی را کاملاً دست‌نخورده نگه می‌دارد.")
         Spacer(Modifier.height(24.dp))
     }
 }

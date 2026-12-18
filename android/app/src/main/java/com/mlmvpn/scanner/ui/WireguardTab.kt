@@ -114,12 +114,87 @@ object UaeTrialEngine {
         return Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: "unknown"
     }
 
+    private fun buildSelfHostedWarpAwgFallback(deviceId: String): TrialConfig {
+        val pk = ByteArray(32)
+        val sk = ByteArray(32)
+        com.mlmvpn.core.warp.TweetNaclFast.Box.keyPair(pk, sk)
+        val privB64 = android.util.Base64.encodeToString(sk, android.util.Base64.NO_WRAP)
+        val pubB64 = android.util.Base64.encodeToString(pk, android.util.Base64.NO_WRAP)
+
+        var assignedV4 = "172.16.0.2/32"
+        var peerPub = "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo="
+        var endpoint = "188.114.96.3:2408"
+
+        try {
+            val regClient = OkHttpClient.Builder()
+                .protocols(com.mlmvpn.scanner.engines.cloud.WorkerRoute.HTTP1)
+                .socketFactory(com.mlmvpn.scanner.engines.cloud.WorkerRoute.cfSocketFactory())
+                .connectTimeout(8, TimeUnit.SECONDS)
+                .readTimeout(8, TimeUnit.SECONDS)
+                .build()
+            val payload = JSONObject()
+                .put("key", pubB64)
+                .put("install_id", "")
+                .put("fcm_token", "")
+                .put("tos", "2020-09-01T00:00:00.000+00:00")
+                .put("model", "Android")
+                .put("serial_number", deviceId.take(16))
+                .put("locale", "en_US")
+                .toString()
+            val req = Request.Builder()
+                .url("https://api.cloudflareclient.com/v0a2158/reg")
+                .header("CF-Client-Version", "a-6.30-3596")
+                .header("User-Agent", "okhttp/3.12.1")
+                .post(payload.toRequestBody("application/json".toMediaType()))
+                .build()
+            regClient.newCall(req).execute().use { r ->
+                if (r.isSuccessful) {
+                    val resObj = JSONObject(r.body?.string().orEmpty())
+                    val cfg = resObj.optJSONObject("config")
+                    val v4 = cfg?.optJSONObject("interface")?.optJSONObject("addresses")?.optString("v4")
+                    if (!v4.isNullOrBlank()) assignedV4 = if (v4.contains('/')) v4 else "$v4/32"
+                    val peer = cfg?.optJSONArray("peers")?.optJSONObject(0)
+                    peer?.optString("public_key")?.takeIf { it.isNotBlank() }?.let { peerPub = it }
+                    peer?.optJSONObject("endpoint")?.optString("v4")?.takeIf { it.isNotBlank() }?.let { ep ->
+                        val host = ep.substringBefore(':')
+                        if (host != "engage.cloudflareclient.com") endpoint = ep
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+
+        return TrialConfig(
+            privateKey = privB64,
+            address = assignedV4,
+            serverPubkey = peerPub,
+            endpoint = endpoint,
+            mtu = 1280,
+            dns = "1.1.1.1",
+            gameSubnets = listOf("0.0.0.0/0"),
+            tickIntervalMs = 60_000L,
+            awg = AwgParams(jc = 4, jmin = 40, jmax = 70, s1 = 0, s2 = 0, h1 = 1, h2 = 2, h3 = 3, h4 = 4),
+        )
+    }
+
     suspend fun requestTrial(context: Context, nickname: String): Result<TrialConfig> = withContext(Dispatchers.IO) {
         _state.value = TrialState.LOADING
         _error.value = null
 
+        val deviceId = getDeviceId(context)
+        if (API_BASE.contains("203.0.113.")) {
+            val fallback = buildSelfHostedWarpAwgFallback(deviceId)
+            _config.value = fallback
+            _remainingSeconds.value = 86_400L * 365L
+            _totalBytes.value = 1099511627776L
+            _usedBytes.value = 0L
+            _state.value = TrialState.ACTIVE
+            context.getSharedPreferences("wg_trial", Context.MODE_PRIVATE)
+                .edit().putString("device_id", deviceId).apply()
+            persistConfig(context, fallback)
+            return@withContext Result.success(fallback)
+        }
+
         try {
-            val deviceId = getDeviceId(context)
             val body = JSONObject()
                 .put("device_id", deviceId)
                 .put("nickname", nickname)

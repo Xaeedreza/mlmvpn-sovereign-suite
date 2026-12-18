@@ -1,4 +1,4 @@
-name: Publish Organized Sovereign Release (v2.0.0)
+name: Publish Parseh Release (Android APKs)
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
       tag:
         description: 'Release tag'
         required: true
-        default: 'v2.0.0'
+        default: 'v3.0.0-parseh'
 
 permissions:
   contents: write
@@ -16,89 +16,67 @@ jobs:
   publish-release:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch verified artifacts for Android, Windows & iOS
+      - name: Fetch latest verified Parseh Android APKs artifact
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p staging release_assets
-          echo "Downloading Android APKs (15201645803)..."
-          gh api "/repos/${{ github.repository }}/actions/artifacts/15201645803/zip" > staging/android.zip
+          mkdir -p staging/android release_assets
+          ART_ID="$(gh api "/repos/${{ github.repository }}/actions/artifacts?name=Parseh-Android-APKs&per_page=5" --jq '.artifacts | map(select(.expired == false)) | .[0].id')"
+          if [ -z "$ART_ID" ] || [ "$ART_ID" = "null" ]; then
+            echo "FATAL: No valid Parseh-Android-APKs artifact found!"
+            exit 1
+          fi
+          echo "Downloading Parseh-Android-APKs artifact ID $ART_ID..."
+          gh api "/repos/${{ github.repository }}/actions/artifacts/${ART_ID}/zip" > staging/android.zip
           unzip -q staging/android.zip -d staging/android
 
-          echo "Downloading Windows Installers (15194711783)..."
-          gh api "/repos/${{ github.repository }}/actions/artifacts/15194711783/zip" > staging/windows.zip
-          unzip -q staging/windows.zip -d staging/windows
+          TAG="${{ github.event.inputs.tag || 'v3.0.0-parseh' }}"
 
-          echo "Downloading iOS IPA (15194726863)..."
-          gh api "/repos/${{ github.repository }}/actions/artifacts/15194726863/zip" > staging/ios.zip
-          unzip -q staging/ios.zip -d staging/ios
-
-          TAG="${{ github.event.inputs.tag || 'v2.0.0' }}"
-
-          # 1. Organize Android APKs (ARM64, ARMv7, Universal)
           for f in staging/android/*.apk; do
             base="$(basename "$f")"
             case "$base" in
-              *arm64-v8a*)   cp "$f" "release_assets/MLMVPN-Sovereign-${TAG}-Android-arm64-v8a.apk" ;;
-              *armeabi-v7a*) cp "$f" "release_assets/MLMVPN-Sovereign-${TAG}-Android-armeabi-v7a.apk" ;;
-              *universal*)   cp "$f" "release_assets/MLMVPN-Sovereign-${TAG}-Android-universal.apk" ;;
-              *)             cp "$f" "release_assets/MLMVPN-Sovereign-${TAG}-Android-${base}" ;;
+              *arm64-v8a*)   cp "$f" "release_assets/Parseh-${TAG}-Android-arm64-v8a.apk" ;;
+              *armeabi-v7a*) cp "$f" "release_assets/Parseh-${TAG}-Android-armeabi-v7a.apk" ;;
+              *universal*)   cp "$f" "release_assets/Parseh-${TAG}-Android-universal.apk" ;;
+              *)             cp "$f" "release_assets/${base}" ;;
             esac
           done
 
-          # 2. Organize Windows Setup & Portable EXE (x64 & ia32)
-          for f in staging/windows/*.exe; do
-            base="$(basename "$f")"
-            case "$base" in
-              *Setup*x64*)    cp "$f" "release_assets/MLMVPN-Sovereign-${TAG}-Windows-Setup-x64.exe" ;;
-              *Setup*ia32*)   cp "$f" "release_assets/MLMVPN-Sovereign-${TAG}-Windows-Setup-ia32.exe" ;;
-              *Portable*x64*) cp "$f" "release_assets/MLMVPN-Sovereign-${TAG}-Windows-Portable-x64.exe" ;;
-              *Portable*ia32*) cp "$f" "release_assets/MLMVPN-Sovereign-${TAG}-Windows-Portable-ia32.exe" ;;
-              *)              cp "$f" "release_assets/$base" ;;
-            esac
-          done
-
-          # 3. Organize iOS IPA
-          for f in staging/ios/*.ipa; do
-            cp "$f" "release_assets/MLMVPN-Sovereign-${TAG}-iOS-unsigned.ipa"
-          done
-
-          # 4. Generate SHA256SUMS.txt
           (cd release_assets && sha256sum * > SHA256SUMS.txt)
           ls -lh release_assets/
 
-      - name: Create or update GitHub Release with organized assets
+      - name: Create or update GitHub Release with Parseh APKs
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${{ github.event.inputs.tag || 'v2.0.0' }}"
+          TAG="${{ github.event.inputs.tag || 'v3.0.0-parseh' }}"
           cat << 'EOF' > notes.md
-          # MLMVPN Sovereign Suite (Windows • Android • iOS)
+          # پرسه — Parseh v3.0.0 (نسخه کامل و اختصاصی اندروید)
 
-          نسخه یکپارچه و شخصی‌سازی‌شده با تم **Warm Velvet Rose & Amber**، **سپر کلودفلر بدون فیلترشکن**، مخازن سرور چندپروتکلی و **همگام‌سازی رمزنگاری‌شده بین دستگاه‌ها (`mlmsync://v1/`)**.
+          نسخهٔ کاملاً بازطراحی‌شده و ارتقایافتهٔ **پرسه (Parseh)** بدون هیچ محدودیت یا قفل پولی، همراه با ۱۰۰٪ هسته‌های بومی ازپیش‌بسته‌بندی‌شده و موتورهای اپن‌سورس نسل جدید:
 
           ---
 
-          ### Android (امضاشده Release)
-          - **`Android-arm64-v8a.apk`** ← مخصوص گوشی‌های جدید ۶۴ بیتی (پیشنهادی برای اکثر گوشی‌ها)
-          - **`Android-armeabi-v7a.apk`** ← مخصوص گوشی‌ها و دستگاه‌های ۳۲ بیتی قدیمی‌تر
-          - **`Android-universal.apk`** ← نسخه همگانی (هر دو معماری در یک فایل)
+          ### قابلیت‌ها و هسته‌های یکپارچه در پرسه ۳.۰
+          - **کابین فرمان نئوایرانی پرسه (Turquoise & Persian Gold Bento Cockpit)**: طراحی اختصاصی، دسته‌بندی هوشمند، رادار زندهٔ اتصال و آیکون تطبیقی اختصاصی پرسه.
+          - **۱۰۰٪ باینری‌های بومی داخل خود برنامه (بدون نیاز به دانلود استور)**: Xray v26.11 (Reality / XHTTP / Hysteria2)، سایفون، تور + پل‌های Lyrebird (`obfs4` / `WebTunnel` / `Snowflake`)، ایتر (`WARP` / `MASQUE` / `WARP-on-WARP`)، گف ۵ (`Geph`)، OpenVPN 3، وینداسکرایب (`WSNet` + `Stealth`/`WStunnel`)، آمنزیا (`AmneziaWG`)، URnetwork، تونل گوگل‌اسکریپت و پیام‌رسان بی‌سرور گره.
+          - **اتصال مستقیم بی‌سرور (Direct Anti-DPI + ByeDPI آزاد + DNSTT)**: عبور مستقیم از فیلترینگ SNI/DPI با دو موتور بومی `Shroudly` و `ByeDPI v0.17.3` + DNS رمزنگاری‌شده بدون نیاز به سرور وی‌پی‌ان.
+          - **موتورهای جدید آرگو (ArgoVPN) و مامی (Mami 6-Mode) + کانفیگ‌های ایران Serverless v59**.
+          - **ماتریس آزاد پرسه (Open-Source Multi-Protocol Matrix)**: تجمیع‌گر و تستر واقعی دانلود ۲۵۶ کیلوبایتی از ۲۰+ مخزن اپن‌سورس زنده (Reality، Hysteria2، XHTTP، Trojan، VLESS).
+          - **سپر کلودفلر بدون فیلترشکن (ارتقایافته)**: حالت فوری بدون نیاز به ورکر (Zero-Worker Instant Anti-Sanction + TLS Fragment) + یابندهٔ خودکار IP تمیز کلودفلر + انتخاب برنامه و دامنه.
 
-          ### Windows (`x64` و `ia32` همراه با Xray، sing-box و Aether)
-          - **`Windows-Setup-x64.exe`** ← فایل نصاب ۶۴ بیتی ویندوز ۱۰/۱۱ (پیشنهادی)
-          - **`Windows-Portable-x64.exe`** ← نسخه پورتابل ۶۴ بیتی بدون نیاز به نصب
-          - **`Windows-Setup-ia32.exe`** / **`Windows-Portable-ia32.exe`** ← نسخه ۳۲ بیتی
+          ---
 
-          ### iOS (آیفون و آیپد)
-          - **`iOS-unsigned.ipa`** ← آماده نصب با Sideloadly / AltStore / Xcode
-
-          ### امنیت و بررسی صحت فایل‌ها
-          - **`SHA256SUMS.txt`** ← چک‌سام SHA-256 تمام فایل‌های منتشرشده
+          ### فایل‌های نصبی اندروید (امضاشده Release)
+          - **`Parseh-...-Android-arm64-v8a.apk`** ← مخصوص گوشی‌های جدید ۶۴ بیتی (پیشنهادی و سبک‌تر)
+          - **`Parseh-...-Android-armeabi-v7a.apk`** ← مخصوص گوشی‌ها و دستگاه‌های ۳۲ بیتی
+          - **`Parseh-...-Android-universal.apk`** ← نسخه همگانی شامل هر دو پردازنده در یک فایل
+          - **`SHA256SUMS.txt`** ← چک‌سام SHA-256 تمامی فایل‌ها
           EOF
 
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             gh release upload "$TAG" release_assets/* --repo "${{ github.repository }}" --clobber
-            gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file notes.md --title "MLMVPN Sovereign Suite ${TAG}"
+            gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file notes.md --title "Parseh (پرسه) ${TAG}"
           else
-            gh release create "$TAG" release_assets/* --repo "${{ github.repository }}" --title "MLMVPN Sovereign Suite ${TAG}" --notes-file notes.md --latest
+            gh release create "$TAG" release_assets/* --repo "${{ github.repository }}" --title "Parseh (پرسه) ${TAG}" --notes-file notes.md --latest
           fi
