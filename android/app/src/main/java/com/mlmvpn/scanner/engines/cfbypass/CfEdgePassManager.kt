@@ -292,6 +292,14 @@ object CfEdgePassManager {
         return created
     }
 
+    fun setUuid(context: Context, uuid: String) {
+        val clean = uuid.trim()
+        if (clean.isNotEmpty()) {
+            PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putString(PREFS_UUID, clean).apply()
+        }
+    }
+
     fun normalizeDomain(input: String): String? {
         var s = input.trim().lowercase()
         if (s.isEmpty()) return null

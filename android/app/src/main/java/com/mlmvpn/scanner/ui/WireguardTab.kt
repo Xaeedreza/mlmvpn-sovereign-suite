@@ -115,11 +115,9 @@ object UaeTrialEngine {
     }
 
     private fun buildSelfHostedWarpAwgFallback(deviceId: String): TrialConfig {
-        val pk = ByteArray(32)
-        val sk = ByteArray(32)
-        com.mlmvpn.core.warp.TweetNaclFast.Box.keyPair(pk, sk)
-        val privB64 = android.util.Base64.encodeToString(sk, android.util.Base64.NO_WRAP)
-        val pubB64 = android.util.Base64.encodeToString(pk, android.util.Base64.NO_WRAP)
+        val kp = com.mlmvpn.core.warp.TweetNaclFast.Box.keyPair()
+        val privB64 = android.util.Base64.encodeToString(kp.secretKey, android.util.Base64.NO_WRAP)
+        val pubB64 = android.util.Base64.encodeToString(kp.publicKey, android.util.Base64.NO_WRAP)
 
         var assignedV4 = "172.16.0.2/32"
         var peerPub = "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo="

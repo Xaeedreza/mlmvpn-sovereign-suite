@@ -179,7 +179,7 @@ object ParsehMatrixEngine {
 
         return MatrixNode(
             id = Integer.toHexString(u.hashCode()),
-            title = cfg.remarks.ifBlank { "${cfg.address}:${cfg.port}" }.take(42),
+            title = cfg.name.ifBlank { "${cfg.address}:${cfg.port}" }.take(42),
             protocolBadge = badge,
             filterKind = kind,
             host = cfg.address,
