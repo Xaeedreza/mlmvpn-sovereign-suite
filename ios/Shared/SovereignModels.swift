@@ -21,6 +21,7 @@ public enum TunnelRunMode: String, Codable, CaseIterable, Identifiable {
 }
 
 public enum EngineKind: String, Codable, CaseIterable, Identifiable {
+    case parsehMatrix, mami, argo
     case v2ray, flux, mae, directDpi, warp, masque, wireguard, warpOnWarp
     case psiphon, tor, lantern, geph, urnetwork, fenix, amnezia
     case proton, windscribe, outline, npv, vpngate, openvpn
@@ -30,6 +31,9 @@ public enum EngineKind: String, Codable, CaseIterable, Identifiable {
 
     public var titleFa: String {
         switch self {
+        case .parsehMatrix: return "ماتریس آزاد پرسه"
+        case .mami: return "مامی (۶ روش)"
+        case .argo: return "آرگو VPN"
         case .cfBypass: return "سپر کلودفلر"
         case .v2ray: return "V2Ray / Xray"
         case .flux: return "FLUX ریسینگ"
@@ -61,6 +65,9 @@ public enum EngineKind: String, Codable, CaseIterable, Identifiable {
 
     public var symbolName: String {
         switch self {
+        case .parsehMatrix: return "sparkles.rectangle.stack.fill"
+        case .mami: return "wand.and.stars"
+        case .argo: return "globe.europe.africa.fill"
         case .cfBypass: return "cloud.bolt.fill"
         case .v2ray: return "bolt.shield.fill"
         case .flux: return "flame.fill"

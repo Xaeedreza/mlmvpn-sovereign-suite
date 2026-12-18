@@ -20,10 +20,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -73,6 +73,7 @@ jobs:
             "lib/arm64-v8a/libobfs4proxy.so" \
             "lib/arm64-v8a/libdnstt.so" \
             "lib/arm64-v8a/libbyedpi.so" \
+            "lib/arm64-v8a/libmlmopenvpn.so" \
             "lib/arm64-v8a/libtmessages.49.so" \
             "lib/armeabi-v7a/libtun2socks.so" \
             "lib/armeabi-v7a/libtun2proxy.so" \
@@ -82,6 +83,7 @@ jobs:
             "lib/armeabi-v7a/libtor.so" \
             "lib/armeabi-v7a/libobfs4proxy.so" \
             "lib/armeabi-v7a/libbyedpi.so" \
+            "lib/armeabi-v7a/libmlmopenvpn.so" \
             "assets/geoip.dat" \
             "assets/geosite.dat" \
             "assets/iran_profiles.json" \

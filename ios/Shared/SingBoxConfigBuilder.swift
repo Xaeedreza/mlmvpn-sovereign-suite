@@ -249,14 +249,29 @@ public enum SingBoxConfigBuilder {
             ["domain_suffix": [".ir"], "outbound": "direct"]
         ]
 
+        let defaultSanctioned: [String] = [
+            "openai.com", "chatgpt.com", "oaistatic.com", "oaiusercontent.com",
+            "anthropic.com", "claude.ai", "gemini.google.com", "aistudio.google.com",
+            "generativelanguage.googleapis.com", "copilot.microsoft.com", "github.com",
+            "docker.com", "docker.io", "npmjs.com", "pypi.org", "developer.android.com",
+            "apple.com", "spotify.com", "steampowered.com", "epicgames.com", "discord.com",
+            "huggingface.co", "deepseek.com", "perplexity.ai", "vercel.com", "gitlab.com"
+        ]
+        let cleanDomains = Array(Set(bypassDomains.map { $0.lowercased() }.filter { !$0.isEmpty } + defaultSanctioned)).sorted()
+
         if mode == .cfBypassOnly {
-            let cleanDomains = bypassDomains.map { $0.lowercased() }.filter { !$0.isEmpty }
             if !cleanDomains.isEmpty {
                 rules.append([
                     "domain_suffix": cleanDomains,
                     "outbound": "proxy"
                 ])
             }
+        } else {
+            // Full VPN Default Anti-Sanction: explicitly guarantee sanctioned domains exit via proxy
+            rules.append([
+                "domain_suffix": defaultSanctioned,
+                "outbound": "proxy"
+            ])
         }
 
         let routeFinal = (mode == .cfBypassOnly) ? "direct" : "proxy"
@@ -265,12 +280,14 @@ public enum SingBoxConfigBuilder {
             "dns": [
                 "servers": [
                     ["tag": "cf-doh", "address": "https://1.1.1.1/dns-query", "detour": "proxy"],
+                    ["tag": "shecan-doh", "address": "https://free.shecan.ir/dns-query", "detour": "direct"],
                     ["tag": "local-dns", "address": "local", "detour": "direct"]
                 ],
                 "rules": [
-                    ["domain_suffix": [".ir"], "server": "local-dns"]
+                    ["domain_suffix": [".ir"], "server": "local-dns"],
+                    ["domain_suffix": cleanDomains, "server": "cf-doh"]
                 ],
-                "final": mode == .cfBypassOnly ? "local-dns" : "cf-doh"
+                "final": mode == .cfBypassOnly ? "shecan-doh" : "cf-doh"
             ],
             "inbounds": inbounds,
             "outbounds": [

@@ -1,15 +1,15 @@
 import SwiftUI
 
 public enum SovereignTheme {
-    // Warm Velvet Amber & Rose-Gold Palette
-    public static let velvetBgTop = Color(red: 0.11, green: 0.06, blue: 0.08)
-    public static let velvetBgMid = Color(red: 0.22, green: 0.09, blue: 0.13)
-    public static let velvetBgBot = Color(red: 0.08, green: 0.04, blue: 0.05)
+    // Parseh Neo-Persian Obsidian, Royal Turquoise & Saffron Gold Palette
+    public static let velvetBgTop = Color(red: 0.04, green: 0.06, blue: 0.11)
+    public static let velvetBgMid = Color(red: 0.06, green: 0.14, blue: 0.22)
+    public static let velvetBgBot = Color(red: 0.03, green: 0.05, blue: 0.09)
 
-    public static let amberGlow = Color(red: 0.94, green: 0.56, blue: 0.24)
-    public static let roseGold = Color(red: 0.91, green: 0.45, blue: 0.43)
-    public static let champagne = Color(red: 1.00, green: 0.87, blue: 0.68)
-    public static let emeraldConnected = Color(red: 0.20, green: 0.78, blue: 0.52)
+    public static let amberGlow = Color(red: 0.96, green: 0.69, blue: 0.29)
+    public static let roseGold = Color(red: 0.00, green: 0.89, blue: 0.85)
+    public static let champagne = Color(red: 0.96, green: 0.85, blue: 0.62)
+    public static let emeraldConnected = Color(red: 0.00, green: 0.90, blue: 0.84)
 
     public static let glassCard = Color.white.opacity(0.08)
     public static let glassBorder = Color.white.opacity(0.16)
@@ -25,8 +25,8 @@ public enum SovereignTheme {
     public static var heroCardGradient: LinearGradient {
         LinearGradient(
             colors: [
-                Color(red: 0.54, green: 0.19, blue: 0.27),
-                Color(red: 0.34, green: 0.11, blue: 0.16)
+                Color(red: 0.07, green: 0.17, blue: 0.29),
+                Color(red: 0.04, green: 0.09, blue: 0.16)
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing

@@ -574,7 +574,7 @@
     <string name="home_quick">Quick Connect</string>
     <string name="home_freeconfig">Free Configs</string>
     <string name="home_game">Game Boost</string>
-    <string name="home_gateway">MLM Gateway</string>
+    <string name="home_gateway">Parseh Gateway</string>
     <string name="home_fixed_ip">Fixed IP</string>
     <string name="home_sublink">Sub Link</string>
     <string name="home_workers">Workers</string>
@@ -1207,7 +1207,7 @@
     <string name="minutes">%1$s minutes</string>
     <string name="minutes_ago"> minutes ago</string>
     <string name="mlm_account_not_found">MLM account not found!</string>
-    <string name="mlm_gateway">MLM Gateway</string>
+    <string name="mlm_gateway">Parseh Gateway</string>
     <string name="mlmvpn_private_list">MLMVPN private list · </string>
     <string name="months_ago"> months ago</string>
     <string name="move_configs_to_the_connection_page">Move %1$s configs to the connection page</string>
@@ -2530,7 +2530,7 @@
     <string name="manual_2">Manual</string>
     <string name="means_throwing_away_the_very_thing_that">means throwing away the very thing that shows the problem.</string>
     <string name="medium_2">Medium</string>
-    <string name="mlmvpn_private_list_2">MLMVPN private list</string>
+    <string name="mlmvpn_private_list_2">Parseh Verified Pool</string>
     <string name="myself_you_can_leave_it_at_any">myself; you can leave it at any point.</string>
     <string name="network_filtering_a_job_for_the_vpn">Network filtering (a job for the VPN, not this section)</string>
     <string name="no_bridge_straight_to_the_tor_network">No bridge, straight to the Tor network. For a network that has not blocked Tor</string>
@@ -5634,7 +5634,7 @@ After that it builds the combinations itself, measures every one with a real req
     <string name="proton_route_lost">The way in dropped. The page stays; it carries on when the way in is back.</string>
     <string name="proton_reload">Reload</string>
     <string name="proton_page_error">Page error: %1$s</string>
-    <string name="scout_title">MLM Scout</string>
+    <string name="scout_title">Parseh Radar</string>
     <string name="gst_relay_not_found">❌ Google has no web app under this ID (404). You may have pasted the Script ID or a test (/dev) ID, or the deployment was archived. In Apps Script open Deploy › Manage deployments and copy the Deployment ID (it starts with AKfy).</string>
     <string name="gst_relay_key_not_used">⚠️ This relay works, but its password differs from your other relays, so the tunnel leaves it out. Build it again with the same password as the first relay.</string>
     <string name="gst_front_blocked">⚠️ The relay works, but Google\'s route to it is closed on this network, so the tunnel would carry no data. Try another network, or tick other addresses under Network route.</string>
@@ -5768,7 +5768,7 @@ After that it builds the combinations itself, measures every one with a real req
     <string name="gereh_restored">Gereh is back on the home screen.</string>
 
     <!-- ── Sovereign Suite ── -->
-    <string name="home_cf_bypass">Cloudflare Shield</string><string name="home_direct_dpi">Direct (Anti-DPI)</string><string name="home_argo">Argo VPN</string>
+    <string name="home_cf_bypass">Cloudflare Shield</string><string name="home_direct_dpi">Direct (Anti-DPI)</string><string name="home_argo">Argo VPN</string><string name="home_mami">Mami (6-Mode)</string><string name="home_parseh_matrix">Parseh Matrix</string>
     <string name="cf_bypass_title">Zero-VPN Cloudflare Edge Pass</string>
     <string name="cf_bypass_subtitle">Route selected sites through Cloudflare without a full VPN</string>
     <string name="cf_bypass_enabled">Shield active</string>

@@ -908,6 +908,30 @@ async function generateXrayConfig(baseConfigUri, cleanIp, cleanPort, realIp, onL
     // Routing Mode
     // geoip:private always stays direct — the LAN is not a leak, and tunnelling it would
     // cut the machine off from its own printers, NAS and router page.
+    // Parseh Default Anti-Sanction Shield (enabled on EVERY VPN connection before any IR bypass):
+    // Guarantees geo-sanctioned AI, Cloud, Developer, Store & Gaming domains never leak to direct
+    // even if the local OS resolver cached a poisoned Iranian IP.
+    const PARSEH_SANCTIONED_DOMAINS = [
+        "domain:openai.com", "domain:chatgpt.com", "domain:oaistatic.com", "domain:oaiusercontent.com",
+        "domain:anthropic.com", "domain:claude.ai", "domain:gemini.google.com", "domain:aistudio.google.com",
+        "domain:generativelanguage.googleapis.com", "domain:ai.google.dev", "domain:deepmind.com",
+        "domain:copilot.microsoft.com", "domain:githubcopilot.com", "domain:github.com", "domain:gitlab.com",
+        "domain:openrouter.ai", "domain:perplexity.ai", "domain:huggingface.co", "domain:deepseek.com",
+        "domain:docker.com", "domain:docker.io", "domain:registry-1.docker.io", "domain:npmjs.com",
+        "domain:registry.npmjs.org", "domain:pypi.org", "domain:jetbrains.com", "domain:nvidia.com",
+        "domain:developer.android.com", "domain:dl.google.com", "domain:maven.google.com",
+        "domain:play.google.com", "domain:firebase.google.com", "domain:cloud.google.com",
+        "domain:flutter.dev", "domain:pub.dev", "domain:steampowered.com", "domain:epicgames.com",
+        "domain:discord.com", "domain:spotify.com", "domain:figma.com", "domain:vercel.com", "domain:cursor.com"
+    ];
+    if (outbounds.length > 0) {
+        const sanctionTarget = useBalancer ? { balancerTag: "lb" } : { outboundTag: outbounds[0].tag };
+        config.routing.rules.push(Object.assign({
+            type: "field",
+            domain: PARSEH_SANCTIONED_DOMAINS
+        }, sanctionTarget));
+    }
+
     const bypassIps = ["geoip:private"];
     if (!fullTunnelMode) {
         bypassIps.push("geoip:ir");

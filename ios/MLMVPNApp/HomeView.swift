@@ -58,12 +58,12 @@ public struct HomeView: View {
     private var headerBar: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("MLMVPN Sovereign")
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
+                Text("پـرسـه • Parseh 3.0")
+                    .font(.system(size: 23, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
-                Text("معماری یکپارچه ویندوز • اندروید • iOS")
+                Text("کابین یکپارچه شبکه آزاد + ضدتحریم پیش‌فرض")
                     .font(.caption)
-                    .foregroundStyle(SovereignTheme.champagne.opacity(0.75))
+                    .foregroundStyle(SovereignTheme.champagne.opacity(0.85))
             }
             Spacer()
             NavigationLink(destination: SovereignSyncView()) {
@@ -103,7 +103,7 @@ public struct HomeView: View {
     private var quickLaunchGrid: some View {
         VelvetGlassCard {
             VStack(alignment: .leading, spacing: 12) {
-                Text("موتورها و ابزارهای Sovereign")
+                Text("کابین موتورها و ابزارهای پرسه")
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
 

@@ -29,6 +29,7 @@ object Appearance {
     private const val KEY_TEXT_SCALE_AUTO = "app_text_scale_auto"
     private const val KEY_LABEL_SCALE = "home_label_scale"
     private const val KEY_HOME_WIDGET = "home_connection_widget"
+    private const val KEY_COCKPIT_MODE = "parseh_cockpit_mode_v1"
 
     /** Percent. 100 is the size the grid picks for itself from the space available. */
     const val SCALE_MIN = 60
@@ -94,6 +95,10 @@ object Appearance {
     var homeWidget by mutableStateOf(true)
         private set
 
+    /** Parseh Neo-Persian Bento Cockpit layout (default ON, completely replacing the old cloned grid). */
+    var cockpitMode by mutableStateOf(true)
+        private set
+
     /** Seeds everything from disk. Called once, at activity start. */
     fun init(context: Context) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
@@ -107,6 +112,13 @@ object Appearance {
         textScale = prefs.getInt(KEY_TEXT_SCALE, 100).coerceIn(SCALE_MIN, SCALE_MAX)
         labelScale = prefs.getInt(KEY_LABEL_SCALE, 100).coerceIn(SCALE_MIN, SCALE_MAX)
         homeWidget = prefs.getBoolean(KEY_HOME_WIDGET, true)
+        cockpitMode = prefs.getBoolean(KEY_COCKPIT_MODE, true)
+    }
+
+    fun setCockpitMode(context: Context, enabled: Boolean) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .edit().putBoolean(KEY_COCKPIT_MODE, enabled).apply()
+        cockpitMode = enabled
     }
 
     fun setHomeWidget(context: Context, enabled: Boolean) {

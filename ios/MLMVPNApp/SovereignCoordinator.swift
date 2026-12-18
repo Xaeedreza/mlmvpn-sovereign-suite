@@ -77,8 +77,13 @@ public final class SovereignCoordinator: ObservableObject {
         } else if let firstNode = nodes.first {
             targetUri = firstNode.uri
         } else {
-            statusMessage = "ابتدا ورکر کلودفلر بسازید یا یک سرور از مخازن رایگان دریافت کنید."
-            return
+            statusMessage = "در حال دریافت خودکار سرورهای آزاد پرسه..."
+            await refreshMultiPoolServers()
+            guard let fetchedFirst = nodes.first else {
+                statusMessage = "ابتدا ورکر کلودفلر بسازید یا یک سرور از مخازن رایگان دریافت کنید."
+                return
+            }
+            targetUri = fetchedFirst.uri
         }
 
         guard let outbound = SingBoxConfigBuilder.buildOutbound(from: targetUri) else {
@@ -96,7 +101,7 @@ public final class SovereignCoordinator: ObservableObject {
             store.activeSingBoxJson = json
             store.activePacScript = SingBoxConfigBuilder.buildPacScript(domains: cfBypass.effectiveDomains)
             try await startNetworkExtension()
-            statusMessage = runMode == .cfBypassOnly ? "سپر کلودفلر فعال شد." : "تونل کامل متصل شد."
+            statusMessage = runMode == .cfBypassOnly ? "سپر کلودفلر فعال شد." : "تونل کامل پرسه متصل شد."
         } catch {
             statusMessage = "خطا در راه‌اندازی تونل: \(error.localizedDescription)"
         }
@@ -112,9 +117,9 @@ public final class SovereignCoordinator: ObservableObject {
 
         let proto = NETunnelProviderProtocol()
         proto.providerBundleIdentifier = "com.mlmvpn.sovereign.app.tunnel"
-        proto.serverAddress = "MLMVPN Sovereign Edge"
+        proto.serverAddress = "Parseh Edge"
         mgr.protocolConfiguration = proto
-        mgr.localizedDescription = runMode == .cfBypassOnly ? "MLMVPN سپر کلودفلر" : "MLMVPN Sovereign"
+        mgr.localizedDescription = runMode == .cfBypassOnly ? "Parseh سپر کلودفلر" : "Parseh (پرسه)"
         mgr.isEnabled = true
 
         try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in

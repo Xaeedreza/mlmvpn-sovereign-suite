@@ -470,18 +470,30 @@ object DirectDpiEngine {
         })
         json.put("outbounds", outbounds)
 
-        // Encrypted DoH DNS so ISP DNS poisoning is completely bypassed before hitting the anti-DPI engine
-        json.put("dns", JSONObject().put("servers", JSONArray()
-            .put(JSONObject().apply {
-                put("address", "https://1.1.1.1/dns-query")
-                put("tag", "doh-cf")
-            })
-            .put(JSONObject().apply {
+        // Encrypted DoH DNS + Default Anti-Sanction DoH (Shecan & 403.online) when enabled
+        val dnsServers = JSONArray()
+        if (com.mlmvpn.scanner.engines.sanction.DefaultSanctionShield.enabled) {
+            dnsServers.put(JSONObject().apply {
                 put("address", "https://free.shecan.ir/dns-query")
-                put("domains", JSONArray().put("geosite:category-ir").put("regexp:.*\\.ir$"))
+                put("domains", com.mlmvpn.scanner.engines.sanction.DefaultSanctionShield.xrayDomainMatchersJson())
+                put("tag", "doh-sanction-1")
             })
-            .put("8.8.8.8")
-        ))
+            dnsServers.put(JSONObject().apply {
+                put("address", "https://dns.403.online/dns-query")
+                put("domains", com.mlmvpn.scanner.engines.sanction.DefaultSanctionShield.xrayDomainMatchersJson())
+                put("tag", "doh-sanction-2")
+            })
+        }
+        dnsServers.put(JSONObject().apply {
+            put("address", "https://1.1.1.1/dns-query")
+            put("tag", "doh-cf")
+        })
+        dnsServers.put(JSONObject().apply {
+            put("address", "https://free.shecan.ir/dns-query")
+            put("domains", JSONArray().put("geosite:category-ir").put("regexp:.*\\.ir$"))
+        })
+        dnsServers.put("8.8.8.8")
+        json.put("dns", JSONObject().put("servers", dnsServers))
 
         val rules = JSONArray()
         rules.put(JSONObject().apply {

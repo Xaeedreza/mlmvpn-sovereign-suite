@@ -326,20 +326,25 @@ fun HomeScreen(
                     top = LocalSystemTopPadding.current,
                     bottom = LocalSystemBottomPadding.current,
                 )
-                // The sides matter only in landscape, and there they matter a lot: the display cutout
-                // sits on one edge and the navigation bar on the other, so padding top and bottom
-                // alone left the board pushed towards one side -- the icons were centred in the
-                // window and visibly off-centre on the screen. `displayCutout` and `navigationBars`
-                // rather than `systemBars`, because the status bar is a top inset already applied
-                // above and taking it twice would add a margin nothing is behind.
                 .windowInsetsPadding(
                     WindowInsets.displayCutout
                         .union(WindowInsets.navigationBars)
                         .only(WindowInsetsSides.Horizontal)
                 )
         ) {
-            // A newer release is announced the iOS way: a red badge on the Settings icon (see
-            // AppIconCell) and a row at the top of Settings -- not a glyph in this strip.
+            if (Appearance.cockpitMode && !editMode) {
+                ParsehCockpitView(
+                    isRunning = isRunning,
+                    showTraffic = showTraffic,
+                    trafficDown = trafficDown,
+                    trafficUp = trafficUp,
+                    liveEngines = liveEngines,
+                    onOpen = { onOpen(it) },
+                    onOpenSearch = { openSearch() },
+                    onSwitchToClassicGrid = { Appearance.setCockpitMode(context, false) },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
             HomeStatusStrip(
                 isRunning = isRunning,
                 showTraffic = showTraffic,
@@ -350,8 +355,6 @@ fun HomeScreen(
             )
 
             BoardGrid(
-                // While something is in the air the board shows the rest, with a gap where it would
-                // land; otherwise exactly what is saved.
                 items = if (drag.active) drag.boardItems else order,
                 gap = if (drag.active) drag.boardGap else null,
                 drag = drag,
@@ -363,13 +366,11 @@ fun HomeScreen(
                 onExitEditMode = { editMode = false },
                 onOpen = { item ->
                     when (item) {
-                        // A folder opens in edit mode too -- that is where it is renamed and rearranged.
                         is BoardItem.Folder -> openFolder(item.key)
                         is BoardItem.App -> if (!editMode) onOpen(item.app)
                     }
                 },
                 onRemoveFolder = { removing = it },
-                // While the search covers the board, a remote's focus stays in the search.
                 tvFocus = !searchShown,
                 onOpenSearch = { openSearch() },
                 widget = Appearance.homeWidget,
@@ -381,9 +382,6 @@ fun HomeScreen(
                     .padding(horizontal = 8.dp),
             )
 
-            // Centred, because the dock no longer fills the width it is given -- see GlassDock. On a
-            // phone this changes nothing (the bar is wider than the screen); on anything larger it is
-            // what keeps the dock under the middle of the board instead of pinned to one edge.
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 GlassDock(
                     apps = HomeDestinations.DOCK,
@@ -392,6 +390,7 @@ fun HomeScreen(
                     modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 10.dp),
                     focusable = !searchShown,
                 )
+            }
             }
         }
 
@@ -566,6 +565,22 @@ private fun HomeStatusStrip(
                         color = Color.White,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFF00E5D8).copy(alpha = 0.22f))
+                        .pointerInput(Unit) { detectTapGestures { Appearance.setCockpitMode(context, true) } }
+                        .padding(horizontal = 10.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        com.mlmvpn.scanner.store.tr("کابین پرسه", "Parseh Cockpit"),
+                        color = Color(0xFF00E5D8),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }

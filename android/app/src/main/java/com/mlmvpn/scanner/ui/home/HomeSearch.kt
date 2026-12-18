@@ -140,7 +140,7 @@ internal val TileAliases: Map<String, List<String>> = mapOf(
     "lan" to listOf("LAN", "هات اسپات", "Hotspot"),
     "store" to listOf("فروشگاه"),
     "antisanction" to listOf("ضد تحریم", "تحریم شکن"),
-    "direct_dpi" to listOf("اتصال مستقیم", "ضد فیلتر", "ByeDPI", "DPI", "Direct"), "argo" to listOf("آرگو", "Argo", "فالکن"), "cf_bypass" to listOf("سپر کلودفلر", "بدون فیلترشکن", "Edge Pass", "Cloudflare"),
+    "parseh_matrix" to listOf("ماتریس آزاد", "پرسه", "Hysteria2", "Reality", "XHTTP", "اپن سورس"), "mami" to listOf("مامی", "Mami", "لیون", "سان", "تایگر"), "direct_dpi" to listOf("اتصال مستقیم", "ضد فیلتر", "ByeDPI", "DPI", "Direct"), "argo" to listOf("آرگو", "Argo", "فالکن"), "cf_bypass" to listOf("سپر کلودفلر", "بدون فیلترشکن", "Edge Pass", "Cloudflare"),
     "sovereign_sync" to listOf("همگام‌سازی", "Sync", "انتقال"),
     "usage" to listOf("حجم", "آمار", "Data"),
     "tutorial" to listOf("راهنما", "Help", "FAQ"),

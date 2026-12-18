@@ -38,8 +38,12 @@ const versions = require('./store/versions');
 
 function storeRoot() {
     if (process.env.MLMVPN_STORE_ROOT) return path.resolve(process.env.MLMVPN_STORE_ROOT);
+    if (process.platform === 'darwin') {
+        const os = require('os');
+        return path.join(os.homedir(), 'Library', 'Application Support', 'Parseh', 'store');
+    }
     const programData = process.env.ProgramData || process.env.ALLUSERSPROFILE || 'C:\\ProgramData';
-    return path.join(programData, 'MLM VPN', 'store');
+    return path.join(programData, 'Parseh', 'store');
 }
 
 const activeFile = () => path.join(storeRoot(), 'active.json');
@@ -113,12 +117,21 @@ function activeInstall(id) {
  * Use this instead of building the path by hand. The test in tests/aether/packaging.test.js
  * fails the build if a manager goes back to a raw `__dirname`.
  */
+function normBin(p) {
+    if (process.platform !== 'win32' && typeof p === 'string' && /\.exe$/i.test(p)) {
+        const stripped = p.replace(/\.exe$/i, '');
+        if (fs.existsSync(stripped)) return stripped;
+        return stripped;
+    }
+    return p;
+}
+
 function bundled(...segments) {
     // Idempotent on purpose: rewriting an already-unpacked path would give .asar.unpacked.unpacked.
     const root = /\.asar(?!\.unpacked)/i.test(__dirname)
         ? __dirname.replace(/\.asar(?!\.unpacked)/gi, '.asar.unpacked')
         : __dirname;
-    return path.join(root, ...segments);
+    return normBin(path.join(root, ...segments));
 }
 
 /** Directory holding `id`'s files: the active store install, else `bundledDir`. */
@@ -130,7 +143,11 @@ function dir(id, bundledDir) {
 /** One file of `id`: from the active store install when it carries that file, else `bundledPath`. */
 function file(id, rel, bundledPath) {
     const a = activeInstall(id);
-    return a && a.files[rel] ? path.join(path.resolve(a.dir), rel) : bundledPath;
+    const normRel = process.platform !== 'win32' ? String(rel || '').replace(/\.exe$/i, '') : rel;
+    if (a && (a.files[normRel] || a.files[rel])) {
+        return path.join(path.resolve(a.dir), a.files[normRel] ? normRel : rel);
+    }
+    return normBin(bundledPath);
 }
 
 /**

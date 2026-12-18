@@ -708,6 +708,8 @@ fun AppScreen() {
                 "sovereign_sync" -> com.mlmvpn.scanner.ui.sync.SovereignSyncScreen(onBack = { activeModal = null })
                 "direct_dpi" -> com.mlmvpn.scanner.ui.direct.DirectDpiScreen(onBack = { activeModal = null })
                 "argo" -> com.mlmvpn.scanner.ui.argo.ArgoScreen(onBack = { activeModal = null })
+                "mami" -> com.mlmvpn.scanner.ui.mami.MamiScreen(onBack = { activeModal = null })
+                "parseh_matrix" -> com.mlmvpn.scanner.ui.parsehmatrix.ParsehMatrixScreen(onBack = { activeModal = null })
             }
         }
     }

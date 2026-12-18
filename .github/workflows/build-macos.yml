@@ -1,0 +1,81 @@
+name: Build Parseh macOS DMG & App (Apple Silicon arm64 + Intel x64)
+
+on:
+  push:
+    paths:
+      - 'windows/**'
+      - '.github/workflows/build-macos.yml'
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        working-directory: windows
+        run: npm install --no-audit --no-fund
+
+      - name: Build Universal macOS Native Cores (Xray, sing-box, Aether, ByeDPI)
+        working-directory: windows
+        run: |
+          mkdir -p core tmp_mac
+
+          # 1. Universal Xray + geoip.dat & geosite.dat
+          curl -fsSL -o tmp_mac/xray_arm.zip "https://github.com/XTLS/Xray-core/releases/download/v26.9.9/Xray-macos-arm64-v8a.zip"
+          curl -fsSL -o tmp_mac/xray_x64.zip "https://github.com/XTLS/Xray-core/releases/download/v26.9.9/Xray-macos-64.zip"
+          unzip -q tmp_mac/xray_arm.zip -d tmp_mac/x_arm
+          unzip -q tmp_mac/xray_x64.zip -d tmp_mac/x_x64
+          lipo -create -output core/xray tmp_mac/x_arm/xray tmp_mac/x_x64/xray
+          cp tmp_mac/x_arm/geoip.dat tmp_mac/x_arm/geosite.dat core/
+          chmod +x core/xray
+
+          # 2. Universal sing-box
+          curl -fsSL -o tmp_mac/sb_arm.tar.gz "https://github.com/SagerNet/sing-box/releases/download/v1.14.0/sing-box-1.14.0-darwin-arm64.tar.gz"
+          curl -fsSL -o tmp_mac/sb_x64.tar.gz "https://github.com/SagerNet/sing-box/releases/download/v1.14.0/sing-box-1.14.0-darwin-amd64.tar.gz"
+          mkdir -p tmp_mac/sb_a tmp_mac/sb_x
+          tar -xzf tmp_mac/sb_arm.tar.gz -C tmp_mac/sb_a
+          tar -xzf tmp_mac/sb_x64.tar.gz -C tmp_mac/sb_x
+          lipo -create -output core/sing-box "$(find tmp_mac/sb_a -name sing-box -type f | head -n 1)" "$(find tmp_mac/sb_x -name sing-box -type f | head -n 1)"
+          chmod +x core/sing-box
+
+          # 3. Universal Aether
+          curl -fsSL -o tmp_mac/ae_arm.tar.gz "https://github.com/CluvexStudio/Aether/releases/latest/download/aether-macos-arm64.tar.gz"
+          curl -fsSL -o tmp_mac/ae_x64.tar.gz "https://github.com/CluvexStudio/Aether/releases/latest/download/aether-macos-x86_64.tar.gz"
+          mkdir -p tmp_mac/ae_a tmp_mac/ae_x
+          tar -xzf tmp_mac/ae_arm.tar.gz -C tmp_mac/ae_a
+          tar -xzf tmp_mac/ae_x64.tar.gz -C tmp_mac/ae_x
+          lipo -create -output core/aether "$(find tmp_mac/ae_a -name aether -type f | head -n 1)" "$(find tmp_mac/ae_x -name aether -type f | head -n 1)"
+          chmod +x core/aether
+
+          # 4. Universal ByeDPI v0.17.3 (ciadpi)
+          git clone --depth 1 --branch v0.17.3 https://github.com/hufrea/byedpi.git tmp_mac/byedpi
+          (cd tmp_mac/byedpi && clang -arch arm64 -arch x86_64 -O2 -I. -std=gnu99 -D_DEFAULT_SOURCE -D_DARWIN_C_SOURCE packets.c main.c conev.c proxy.c desync.c mpool.c extend.c -o ../../core/ciadpi)
+          chmod +x core/ciadpi
+
+          rm -rf tmp_mac
+          ls -lh core/
+          file core/xray core/sing-box core/aether core/ciadpi
+
+      - name: Build Parseh macOS DMG & ZIP (arm64 & x64)
+        working-directory: windows
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npx electron-builder --mac dmg zip --arm64 --x64 --publish never
+          ls -lh dist/
+
+      - name: Upload Parseh macOS Packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: Parseh-macOS-DMG
+          path: |
+            windows/dist/*.dmg
+            windows/dist/*macOS*.zip

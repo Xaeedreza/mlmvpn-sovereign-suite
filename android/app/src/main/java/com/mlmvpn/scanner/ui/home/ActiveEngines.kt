@@ -173,6 +173,11 @@ object ActiveEngines {
             // loading its list off disk, so it found no node and answered "not SNI".
             sniSession -> "emergency_3"
             id == "ANTISANCTION" -> "antisanction"
+            id == com.mlmvpn.scanner.engines.cfbypass.CfEdgePassManager.NODE_ID -> "cf_bypass"
+            id == com.mlmvpn.scanner.engines.direct.DirectDpiEngine.NODE_ID -> "direct_dpi"
+            id == com.mlmvpn.scanner.engines.argo.ArgoEngine.NODE_ID -> "argo"
+            id == com.mlmvpn.scanner.engines.mami.MamiEngine.NODE_ID -> "mami"
+            id == com.mlmvpn.scanner.engines.parsehmatrix.ParsehMatrixEngine.NODE_ID -> "parseh_matrix"
             // The two built-in profiles have their own icons now, so their lamp belongs there.
             // Left to fall through, they lit the V2Ray tile -- which sent anyone who tapped it to
             // a list where the connected config is in a folder they have to go looking for.

@@ -76,6 +76,7 @@ class MlmApp : org.telegram.messenger.ApplicationLoader() {
         // Read once, here, so the generator's copy is right before any screen or service can ask
         // it to build a config. Every later change goes through NetworkSettings.setTlsUnfilter.
         com.mlmvpn.scanner.utils.NetworkSettings.tlsUnfilter(this)
+        com.mlmvpn.scanner.engines.sanction.DefaultSanctionShield.init(this)
         // Same arrangement for the Gemini / Google apps switch.
         com.mlmvpn.scanner.utils.NetworkSettings.googleFix(this)
         com.mlmvpn.scanner.utils.NetworkSettings.geminiExit(this)

@@ -1,4 +1,4 @@
-name: Build iOS IPA (MLMVPN Sovereign)
+name: Build Parseh iOS IPA
 
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
         working-directory: ios
         run: xcodegen generate
 
-      - name: Build unsigned iOS Archive & IPA
+      - name: Build unsigned Parseh iOS Archive & IPA
         working-directory: ios
         run: |
           xcodebuild clean archive \
@@ -43,16 +43,16 @@ jobs:
             -scheme MLMVPNApp \
             -configuration Release \
             -destination 'generic/platform=iOS' \
-            -archivePath build/MLMVPNSovereign.xcarchive \
+            -archivePath build/Parseh.xcarchive \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
           mkdir -p build/Payload
-          cp -r build/MLMVPNSovereign.xcarchive/Products/Applications/MLMVPNApp.app build/Payload/
-          cd build && zip -r MLMVPNSovereign-unsigned.ipa Payload
+          cp -r build/Parseh.xcarchive/Products/Applications/MLMVPNApp.app build/Payload/Parseh.app
+          cd build && zip -r Parseh-3.0.0-iOS-unsigned.ipa Payload
 
-      - name: Upload IPA Artifact
+      - name: Upload Parseh iOS IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MLMVPNSovereign-iOS-IPA
-          path: ios/build/MLMVPNSovereign-unsigned.ipa
+          name: Parseh-iOS-IPA
+          path: ios/build/Parseh-3.0.0-iOS-unsigned.ipa

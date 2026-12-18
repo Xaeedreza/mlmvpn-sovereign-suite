@@ -99,30 +99,30 @@
 :root,
 html[data-appearance="dark"] {
   color-scheme: dark;
-  --mv-desk: #141518;
-  --mv-window: #2A2B2F;
-  --mv-surface: #1E1F22;
-  --mv-surface-2: #26272B;
-  --mv-surface-3: #2F3035;
-  --mv-surface-4: #3A3B41;
+  --mv-desk: #090D16;
+  --mv-window: #111827;
+  --mv-surface: #0D1320;
+  --mv-surface-2: #141E30;
+  --mv-surface-3: #1B283E;
+  --mv-surface-4: #24344F;
 
-  --mv-label: rgba(255, 255, 255, .88);
-  --mv-label-2: rgba(255, 255, 255, .60);
-  --mv-label-3: rgba(255, 255, 255, .38);
+  --mv-label: rgba(255, 255, 255, .92);
+  --mv-label-2: rgba(255, 255, 255, .64);
+  --mv-label-3: rgba(255, 255, 255, .40);
   --mv-label-4: rgba(255, 255, 255, .22);
-  --mv-fill: rgba(255, 255, 255, .06);
-  --mv-fill-2: rgba(255, 255, 255, .10);
-  --mv-fill-3: rgba(255, 255, 255, .15);
+  --mv-fill: rgba(0, 229, 216, .06);
+  --mv-fill-2: rgba(0, 229, 216, .11);
+  --mv-fill-3: rgba(245, 175, 75, .15);
   --mv-sep: rgba(255, 255, 255, .09);
-  --mv-sep-2: rgba(255, 255, 255, .16);
-  --mv-sep-3: rgba(255, 255, 255, .24);
+  --mv-sep-2: rgba(0, 229, 216, .18);
+  --mv-sep-3: rgba(245, 175, 75, .28);
 
-  --mv-accent: #0A84FF;
-  --mv-accent-2: #3395FF;
-  --mv-accent-soft: rgba(10, 132, 255, .20);
-  --mv-accent-ring: rgba(10, 132, 255, .50);
-  --mv-accent-rgb: 10, 132, 255;
-  --mv-on-accent: #FFFFFF;
+  --mv-accent: #00D2C6;
+  --mv-accent-2: #00E5D8;
+  --mv-accent-soft: rgba(0, 210, 198, .20);
+  --mv-accent-ring: rgba(0, 210, 198, .50);
+  --mv-accent-rgb: 0, 210, 198;
+  --mv-on-accent: #041016;
 
   --mv-blue: #0A84FF;   --mv-green: #30D158;  --mv-orange: #FF9F0A; --mv-red: #FF453A;  --mv-yellow: #FFD60A;
   --mv-teal: #64D2FF;   --mv-indigo: #5E5CE6; --mv-purple: #BF5AF2; --mv-pink: #FF375F; --mv-gray: #98989D;

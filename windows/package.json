@@ -1,7 +1,7 @@
 {
-  "name": "mlm-vpn",
-  "version": "1.2.5",
-  "description": "MLMVPN for Windows — multi-engine anti-censorship desktop app, clean-IP (CDN) scanner and Cloudflare infrastructure manager",
+  "name": "parseh",
+  "version": "3.0.0",
+  "description": "Parseh (پرسه) — Multi-engine anti-censorship & default anti-sanction suite for Windows & macOS",
   "main": "main.js",
   "scripts": {
     "start": "node server.js",
@@ -23,8 +23,8 @@
     "test:openvpn": "node tests/openvpn/run.js"
   },
   "build": {
-    "appId": "com.mlmvpn.scanner",
-    "productName": "MLM VPN",
+    "appId": "com.parseh.sovereign",
+    "productName": "Parseh",
     "directories": {
       "output": "dist"
     },
@@ -64,10 +64,39 @@
         }
       ],
       "requestedExecutionLevel": "requireAdministrator",
-      "icon": "public/icon.ico"
+      "icon": "public/icon.ico",
+      "extraFiles": [
+        {
+          "from": "tools/MLMVPN-Report.cmd",
+          "to": "Parseh-Report.cmd"
+        },
+        {
+          "from": "tools/report.ps1",
+          "to": "report.ps1"
+        }
+      ]
+    },
+    "mac": {
+      "category": "public.app-category.networking",
+      "icon": "public/icon-1024.png",
+      "artifactName": "Parseh-${version}-macOS-${arch}.${ext}",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["arm64", "x64"]
+        },
+        {
+          "target": "zip",
+          "arch": ["arm64", "x64"]
+        }
+      ]
+    },
+    "dmg": {
+      "artifactName": "Parseh-${version}-macOS-${arch}.${ext}",
+      "title": "Parseh 3.0.0"
     },
     "nsis": {
-      "artifactName": "${name}-Setup-${version}-${arch}.${ext}",
+      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}",
       "installerIcon": "public/icon.ico",
       "uninstallerIcon": "public/icon.ico",
       "installerHeaderIcon": "public/icon.ico",
@@ -79,7 +108,7 @@
     "include": "build/installer.nsh"
     },
     "portable": {
-      "artifactName": "${name}-Portable-${version}-${arch}.${ext}"
+      "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
     },
     "files": [
       "config.txt",
@@ -159,6 +188,11 @@
       "quick-connect.js",
       "geo-label.js",
       "cf-bypass-manager.js",
+      "argo-manager.js",
+      "argo-pool.js",
+      "direct-manager.js",
+      "direct/**/*",
+      "mami/**/*",
       "multi-pool-aggregator.js",
       "sovereign-engines-manager.js",
       "sovereign-sync-manager.js",
@@ -198,6 +232,7 @@
       "public/eula.txt",
       "public/icon.ico",
       "public/icon.png",
+      "public/icon-1024.png",
       "public/installerHeader.bmp",
       "public/installerSidebar.bmp",
       "public/font/**/*",
@@ -222,16 +257,6 @@
       "!node_modules/**/examples/**",
       "!node_modules/**/benchmark/**",
       "public/design-system.html"
-    ],
-    "extraFiles": [
-      {
-        "from": "tools/MLMVPN-Report.cmd",
-        "to": "MLMVPN-Report.cmd"
-      },
-      {
-        "from": "tools/report.ps1",
-        "to": "report.ps1"
-      }
     ]
   },
   "dependencies": {

@@ -114,7 +114,7 @@ function createWindow(port) {
     // assume a side-by-side layout start overlapping (the page is tested down to 1024×640).
     minWidth: 900,
     minHeight: 580,
-    title: "MLM VPN Scanner",
+    title: "Parseh — پرسه",
     // Painted before the page exists: the black of the boot screen (systemcheck.js ›
     // startBoot), so the window goes black → mark and bar → desktop, like a Mac starting.
     backgroundColor: '#000000',

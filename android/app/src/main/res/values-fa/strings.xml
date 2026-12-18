@@ -5626,7 +5626,7 @@
     <string name="proton_route_lost">راه ورود قطع شد. صفحه سر جایش می‌ماند و وقتی راه برگشت ادامه می‌دهد.</string>
     <string name="proton_reload">بارگذاری دوباره</string>
     <string name="proton_page_error">خطای صفحه: %1$s</string>
-    <string name="scout_title">MLM Scout</string>
+    <string name="scout_title">رادار پرسه</string>
     <string name="gst_relay_not_found">❌ گوگل زیر این شناسه چیزی پیدا نکرد (۴۰۴). احتمالاً به‌جای Deployment ID، شناسه‌ی پروژه (Script ID) یا شناسه‌ی تستی (/dev) را گذاشته‌اید، یا آن Deployment بایگانی شده. در Apps Script بروید به Deploy › Manage deployments و شناسه‌ای را که با AKfy شروع می‌شود کپی کنید.</string>
     <string name="gst_relay_key_not_used">⚠️ این رله سالم است، ولی رمزش با بقیه‌ی رله‌ها فرق دارد و تونل از آن استفاده نمی‌کند. آن را با همان رمز رله‌ی اول دوباره بسازید.</string>
     <string name="gst_front_blocked">⚠️ رله سالم است، ولی مسیر گوگل تا آن روی این شبکه بسته است و تونل داده‌ای رد نمی‌کند. شبکه را عوض کنید یا در «مسیر شبکه» آدرس‌های دیگری را تیک بزنید.</string>
@@ -5760,7 +5760,7 @@
     <string name="gereh_restored">گره به صفحهٔ اصلی برگشت.</string>
 
     <!-- ── Sovereign Suite ── -->
-    <string name="home_cf_bypass">سپر کلودفلر</string><string name="home_direct_dpi">اتصال مستقیم</string><string name="home_argo">آرگو</string>
+    <string name="home_cf_bypass">سپر کلودفلر</string><string name="home_direct_dpi">اتصال مستقیم</string><string name="home_argo">آرگو</string><string name="home_mami">مامی</string><string name="home_parseh_matrix">ماتریس پرسه</string>
     <string name="cf_bypass_title">سپر کلودفلر بدون فیلترشکن</string>
     <string name="cf_bypass_subtitle">فقط سایت‌ها و اپ‌های دلخواه را از لبه کلودفلر عبور بده و بقیه ترافیک مستقیم بماند</string>
     <string name="cf_bypass_enabled">سپر فعال است</string>

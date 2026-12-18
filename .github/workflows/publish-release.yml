@@ -1,4 +1,4 @@
-name: Publish Parseh Release (Android APKs)
+name: Publish Parseh v3.0.0 Multi-Platform Release (Android • Windows • macOS • iOS)
 
 on:
   workflow_dispatch:
@@ -16,22 +16,34 @@ jobs:
   publish-release:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch latest verified Parseh Android APKs artifact
+      - name: Fetch latest verified Parseh artifacts across Android, Windows, macOS & iOS
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p staging/android release_assets
-          ART_ID="$(gh api "/repos/${{ github.repository }}/actions/artifacts?name=Parseh-Android-APKs&per_page=5" --jq '.artifacts | map(select(.expired == false)) | .[0].id')"
-          if [ -z "$ART_ID" ] || [ "$ART_ID" = "null" ]; then
-            echo "FATAL: No valid Parseh-Android-APKs artifact found!"
-            exit 1
-          fi
-          echo "Downloading Parseh-Android-APKs artifact ID $ART_ID..."
-          gh api "/repos/${{ github.repository }}/actions/artifacts/${ART_ID}/zip" > staging/android.zip
-          unzip -q staging/android.zip -d staging/android
-
+          mkdir -p staging release_assets
           TAG="${{ github.event.inputs.tag || 'v3.0.0-parseh' }}"
 
+          fetch_latest() {
+            local art_name="$1" out_sub="$2"
+            local art_id
+            art_id="$(gh api "/repos/${{ github.repository }}/actions/artifacts?name=${art_name}&per_page=5" --jq '.artifacts | map(select(.expired == false)) | .[0].id')"
+            if [ -n "$art_id" ] && [ "$art_id" != "null" ]; then
+              echo "Downloading $art_name (ID $art_id)..."
+              mkdir -p "staging/$out_sub"
+              gh api "/repos/${{ github.repository }}/actions/artifacts/${art_id}/zip" > "staging/${out_sub}.zip"
+              unzip -q "staging/${out_sub}.zip" -d "staging/$out_sub"
+            else
+              echo "NOTE: $art_name not found yet"
+            fi
+          }
+
+          fetch_latest "Parseh-Android-APKs" "android"
+          fetch_latest "Parseh-Windows-EXE"  "windows"
+          fetch_latest "Parseh-macOS-DMG"    "macos"
+          fetch_latest "Parseh-iOS-IPA"      "ios"
+
+          # 1. Android APKs
+          shopt -s nullglob
           for f in staging/android/*.apk; do
             base="$(basename "$f")"
             case "$base" in
@@ -42,36 +54,75 @@ jobs:
             esac
           done
 
+          # 2. Windows Setup & Portable EXEs
+          for f in staging/windows/*.exe; do
+            base="$(basename "$f")"
+            case "$base" in
+              *Setup*x64*)    cp "$f" "release_assets/Parseh-${TAG}-Windows-Setup-x64.exe" ;;
+              *Setup*ia32*)   cp "$f" "release_assets/Parseh-${TAG}-Windows-Setup-ia32.exe" ;;
+              *Portable*x64*) cp "$f" "release_assets/Parseh-${TAG}-Windows-Portable-x64.exe" ;;
+              *Portable*ia32*)cp "$f" "release_assets/Parseh-${TAG}-Windows-Portable-ia32.exe" ;;
+              *)              cp "$f" "release_assets/${base}" ;;
+            esac
+          done
+
+          # 3. macOS DMGs & ZIPs (Apple Silicon arm64 & Intel x64)
+          for f in staging/macos/*.dmg staging/macos/*.zip; do
+            base="$(basename "$f")"
+            case "$base" in
+              *arm64*.dmg) cp "$f" "release_assets/Parseh-${TAG}-macOS-AppleSilicon-arm64.dmg" ;;
+              *x64*.dmg)   cp "$f" "release_assets/Parseh-${TAG}-macOS-Intel-x64.dmg" ;;
+              *arm64*.zip) cp "$f" "release_assets/Parseh-${TAG}-macOS-AppleSilicon-arm64.zip" ;;
+              *x64*.zip)   cp "$f" "release_assets/Parseh-${TAG}-macOS-Intel-x64.zip" ;;
+              *)           cp "$f" "release_assets/${base}" ;;
+            esac
+          done
+
+          # 4. iOS IPA
+          for f in staging/ios/*.ipa; do
+            cp "$f" "release_assets/Parseh-${TAG}-iOS-unsigned.ipa"
+          done
+
           (cd release_assets && sha256sum * > SHA256SUMS.txt)
           ls -lh release_assets/
 
-      - name: Create or update GitHub Release with Parseh APKs
+      - name: Create or update GitHub Release with all Parseh assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ github.event.inputs.tag || 'v3.0.0-parseh' }}"
           cat << 'EOF' > notes.md
-          # پرسه — Parseh v3.0.0 (نسخه کامل و اختصاصی اندروید)
+          # پرسه — Parseh v3.0.0 (اندروید • ویندوز • macOS • iOS)
 
-          نسخهٔ کاملاً بازطراحی‌شده و ارتقایافتهٔ **پرسه (Parseh)** بدون هیچ محدودیت یا قفل پولی، همراه با ۱۰۰٪ هسته‌های بومی ازپیش‌بسته‌بندی‌شده و موتورهای اپن‌سورس نسل جدید:
-
-          ---
-
-          ### قابلیت‌ها و هسته‌های یکپارچه در پرسه ۳.۰
-          - **کابین فرمان نئوایرانی پرسه (Turquoise & Persian Gold Bento Cockpit)**: طراحی اختصاصی، دسته‌بندی هوشمند، رادار زندهٔ اتصال و آیکون تطبیقی اختصاصی پرسه.
-          - **۱۰۰٪ باینری‌های بومی داخل خود برنامه (بدون نیاز به دانلود استور)**: Xray v26.11 (Reality / XHTTP / Hysteria2)، سایفون، تور + پل‌های Lyrebird (`obfs4` / `WebTunnel` / `Snowflake`)، ایتر (`WARP` / `MASQUE` / `WARP-on-WARP`)، گف ۵ (`Geph`)، OpenVPN 3، وینداسکرایب (`WSNet` + `Stealth`/`WStunnel`)، آمنزیا (`AmneziaWG`)، URnetwork، تونل گوگل‌اسکریپت و پیام‌رسان بی‌سرور گره.
-          - **اتصال مستقیم بی‌سرور (Direct Anti-DPI + ByeDPI آزاد + DNSTT)**: عبور مستقیم از فیلترینگ SNI/DPI با دو موتور بومی `Shroudly` و `ByeDPI v0.17.3` + DNS رمزنگاری‌شده بدون نیاز به سرور وی‌پی‌ان.
-          - **موتورهای جدید آرگو (ArgoVPN) و مامی (Mami 6-Mode) + کانفیگ‌های ایران Serverless v59**.
-          - **ماتریس آزاد پرسه (Open-Source Multi-Protocol Matrix)**: تجمیع‌گر و تستر واقعی دانلود ۲۵۶ کیلوبایتی از ۲۰+ مخزن اپن‌سورس زنده (Reality، Hysteria2، XHTTP، Trojan، VLESS).
-          - **سپر کلودفلر بدون فیلترشکن (ارتقایافته)**: حالت فوری بدون نیاز به ورکر (Zero-Worker Instant Anti-Sanction + TLS Fragment) + یابندهٔ خودکار IP تمیز کلودفلر + انتخاب برنامه و دامنه.
+          نسخهٔ کامل، بدون محدودیت و بازطراحی‌شدهٔ **پرسه (Parseh 3.0)** با کابین اختصاصی شمسه فیروزه‌ای و طلایی، **عبور خودکار از تحریم روی همهٔ اتصالات (Default Anti-Sanction)**، ۱۰۰٪ هسته‌های بومی ازپیش‌بسته‌بندی‌شده و موتورهای اپن‌سورس نسل جدید.
 
           ---
 
-          ### فایل‌های نصبی اندروید (امضاشده Release)
-          - **`Parseh-...-Android-arm64-v8a.apk`** ← مخصوص گوشی‌های جدید ۶۴ بیتی (پیشنهادی و سبک‌تر)
-          - **`Parseh-...-Android-armeabi-v7a.apk`** ← مخصوص گوشی‌ها و دستگاه‌های ۳۲ بیتی
-          - **`Parseh-...-Android-universal.apk`** ← نسخه همگانی شامل هر دو پردازنده در یک فایل
-          - **`SHA256SUMS.txt`** ← چک‌سام SHA-256 تمامی فایل‌ها
+          ### ویژگی‌های کلیدی پرسه ۳.۰
+          - **سپر پیش‌فرض دور زدن تحریم روی تمام اتصالات**: به محض اتصال هر VPN (ظاهر شدن آیکون کلید)، تمام دامنه‌های تحریمی (ChatGPT، Claude، Gemini، Docker، Android SDK، GitHub، Play Store، Steam، Spotify و...) به‌طور خودکار از طریق DoH رمزنگاری‌شدهٔ داخل تونل (و شکن/۴۰۳ در حالت مستقیم) بدون نشت DNS عبور می‌کنند.
+          - **کابین فرمان اختصاصی پرسه (Bento Cockpit)** و آیکون اختصاصی شمسه و مونوگرام «پ» در تمام پلتفرم‌ها.
+          - **۱۰۰٪ هسته‌های بومی داخل فایل نصبی (بدون قفل استور پولی)**: Xray v26.11، سایفون، تور + پل‌های Lyrebird، ایتر (`WARP` / `MASQUE` / `WARP-on-WARP`)، گف ۵، OpenVPN 3، وینداسکرایب (`WSNet` + `Stealth`)، آمنزیا، URnetwork، تونل گوگل‌اسکریپت و پیام‌رسان بی‌سرور گره.
+          - **اتصال مستقیم بی‌سرور + ByeDPI آزاد + تانل اضطراری DNSTT**.
+          - **موتورهای جدید آرگو (Argo Authenticator v3) و مامی (۶ روشه) + کانفیگ‌های ایران Serverless v59**.
+          - **ماتریس آزاد پرسه (Reality • Hysteria2 بومی • XHTTP • Trojan از ۱۴+ مخزن زنده)**.
+          - **سپر کلودفلر بدون فیلترشکن**: حالت فوری بدون ورکر + اسکنر خودکار IP تمیز + تفکیک برنامه و دامنه.
+
+          ---
+
+          ### راهنمای دانلود فایل‌های نصبی
+          - **اندروید (`Android`)**:
+            - `Android-arm64-v8a.apk` ← گوشی‌های ۶۴ بیتی جدید (پیشنهادی)
+            - `Android-armeabi-v7a.apk` ← گوشی‌های ۳۲ بیتی قدیمی‌تر
+            - `Android-universal.apk` ← نسخه همگانی (هر دو معماری)
+          - **ویندوز (`Windows`)**:
+            - `Windows-Setup-x64.exe` / `Windows-Portable-x64.exe` ← ویندوز ۱۰ و ۱۱ (۶۴ بیتی)
+            - `Windows-Setup-ia32.exe` / `Windows-Portable-ia32.exe` ← ویندوز ۳۲ بیتی
+          - **مک (`macOS`)**:
+            - `macOS-AppleSilicon-arm64.dmg` ← مک‌های سری M1 / M2 / M3 / M4
+            - `macOS-Intel-x64.dmg` ← مک‌های پردازنده اینتل
+          - **آیفون و آیپد (`iOS`)**:
+            - `iOS-unsigned.ipa` ← قابل نصب با AltStore / SideStore / Sideloadly
+          - **بررسی اصالت**: `SHA256SUMS.txt`
           EOF
 
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then

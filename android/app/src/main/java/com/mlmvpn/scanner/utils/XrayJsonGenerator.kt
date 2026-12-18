@@ -685,6 +685,15 @@ object XrayJsonGenerator {
                 put("address", "https://8.8.8.8/dns-query")
                 put("tag", "remote-dns")
             })
+        } else if (com.mlmvpn.scanner.engines.sanction.DefaultSanctionShield.enabled) {
+            // Default Anti-Sanction Shield: resolve all geo-sanctioned domains through encrypted
+            // DoH INSIDE the foreign VPN tunnel so ISP plaintext UDP:53 never leaks Iranian geo-IP
+            // to Google/OpenAI/Claude/Docker/Play CDNs.
+            servers.put(JSONObject().apply {
+                put("address", "https://1.1.1.1/dns-query")
+                put("domains", com.mlmvpn.scanner.engines.sanction.DefaultSanctionShield.xrayDomainMatchersJson())
+                put("tag", "sanction-tunnel-dns")
+            })
         }
 
         val directDns = JSONObject()
@@ -762,6 +771,17 @@ object XrayJsonGenerator {
                 put("type", "field")
                 put("inboundTag", JSONArray().put("remote-dns"))
                 put("outboundTag", "proxy")
+            })
+        } else if (com.mlmvpn.scanner.engines.sanction.DefaultSanctionShield.enabled) {
+            rules.put(JSONObject().apply {
+                put("type", "field")
+                put("inboundTag", JSONArray().put("sanction-tunnel-dns"))
+                put("outboundTag", "proxy")
+            })
+            rules.put(JSONObject().apply {
+                put("type", "field")
+                put("domain", com.mlmvpn.scanner.engines.sanction.DefaultSanctionShield.xrayDomainMatchersJson())
+                put("outboundTag", if (googleV4) "google-v4" else "proxy")
             })
         }
         if (googleV4) rules.put(googleDnsRoute("proxy"))
