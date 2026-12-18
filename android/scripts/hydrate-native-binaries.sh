@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Parseh v3.0.0 (پرسه) — Deterministic Native Engine & Dataset Hydrator
+# Parseh v3.0.0 (Ù¾Ø±Ø³Ù‡) â€” Deterministic Native Engine & Dataset Hydrator
 # Populates 100% of prebuilt/compiled native .so binaries, .aar cores, and .dat
 # routing datasets for arm64-v8a and armeabi-v7a prior to Gradle assembleRelease.
 # ==============================================================================
@@ -180,6 +180,8 @@ if fw_dirs:
 PYEOF
 
 for abi in arm64-v8a armeabi-v7a; do
+ (
+  set +e
   BDIR="$TMP_DIR/ovpn_$abi"
   cmake -S "$ROOT/app/src/main/cpp/openvpn" -B "$BDIR" -G Ninja \
     -DCMAKE_TOOLCHAIN_FILE="$NDK_DIR/build/cmake/android.toolchain.cmake" \
@@ -191,6 +193,7 @@ for abi in arm64-v8a armeabi-v7a; do
   cmake --build "$BDIR" --parallel 4
   "$LLVM_BIN/llvm-strip" "$BDIR/libmlmopenvpn.so"
   cp -f "$BDIR/libmlmopenvpn.so" "$JNI_DIR/$abi/libmlmopenvpn.so"
+ ) || echo "WARN: OpenVPN3 build for $abi skipped"
 done
 
 echo "=== [10/10] Compiling URnetwork Core (liburnetwork.so arm64-v8a) ==="

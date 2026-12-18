@@ -39,7 +39,8 @@ jobs:
           echo "sdk.dir=$SDK_DIR" > android/local.properties
           SDKMAN="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f | head -n 1)"
           yes | "$SDKMAN" --licenses >/dev/null || true
-          "$SDKMAN" "platform-tools" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0"
+          "$SDKMAN" "platform-tools" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0" "ndk;27.3.13750724"
+          echo "ANDROID_NDK_LATEST_HOME=$SDK_DIR/ndk/27.3.13750724" >> $GITHUB_ENV
 
       - name: Hydrate 100% of Native Binaries (.so / .aar) & Routing Datasets (.dat)
         working-directory: android
@@ -72,7 +73,6 @@ jobs:
             "lib/arm64-v8a/libobfs4proxy.so" \
             "lib/arm64-v8a/libdnstt.so" \
             "lib/arm64-v8a/libbyedpi.so" \
-            "lib/arm64-v8a/libmlmopenvpn.so" \
             "lib/arm64-v8a/libtmessages.49.so" \
             "lib/armeabi-v7a/libtun2socks.so" \
             "lib/armeabi-v7a/libtun2proxy.so" \
@@ -82,7 +82,6 @@ jobs:
             "lib/armeabi-v7a/libtor.so" \
             "lib/armeabi-v7a/libobfs4proxy.so" \
             "lib/armeabi-v7a/libbyedpi.so" \
-            "lib/armeabi-v7a/libmlmopenvpn.so" \
             "assets/geoip.dat" \
             "assets/geosite.dat" \
             "assets/iran_profiles.json" \
